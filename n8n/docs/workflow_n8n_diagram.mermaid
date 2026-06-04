@@ -1,0 +1,99 @@
+%%{
+  init: {
+    "theme": "base",
+    "themeVariables": {
+      "primaryColor":       "#1A1D23",
+      "primaryTextColor":   "#ECF0F1",
+      "primaryBorderColor": "#3A3D47",
+      "lineColor":          "#7F8C8D",
+      "secondaryColor":     "#252830",
+      "tertiaryColor":      "#2E4057",
+      "background":         "#1A1D23",
+      "mainBkg":            "#1A1D23",
+      "nodeBorder":         "#3A3D47",
+      "clusterBkg":         "#252830",
+      "titleColor":         "#ECF0F1",
+      "edgeLabelBackground":"#252830",
+      "fontFamily":         "monospace"
+    }
+  }
+}%%
+
+flowchart TD
+
+  %% ── FLUSSO PRINCIPALE ────────────────────────────────────────────────────
+
+  N01(["🕐  01 — TRIGGER\nLunedì 07:00\ncron: 0 7 * * 1"]):::trigger
+
+  N02["⚙️  02 — SET VARIABLES\nDATA_DIR · SCRIPT_PATH\nEMAIL · SOGLIE KPI"]:::set
+
+  N03["🗓️  03 — GENERA NOME FILE OUTPUT ★ NEW\nanalisi_consolidata_YYYYMMDD.xlsx\nOUTPUT_DATE · OUTPUT_BASENAME · OUTPUT_PATH"]:::code_new
+
+  N04["💻  04 — CHECK FILES EXIST\ntest -f Negozio_A.xlsx\n&& Negozio_B && Negozio_C"]:::cmd
+
+  N05{{"❓  05 — FILES OK?"}}:::if_node
+
+  N06["🔍  06 — VALIDATE STRUCTURE\nopenpyxl read-only\ncolonne ≥17 · righe = 12"]:::cmd
+
+  N07["🔧  07 — PARSE VALIDATION\nJSON → { valid, errors, issues }"]:::code
+
+  N08{{"❓  08 — STRUCTURE OK?"}}:::if_node
+
+  N09["🐍  09 — ESEGUI SCRIPT PYTHON\npython3 analisi_kpi.py\n--output OUTPUT_PATH"]:::cmd
+
+  N10["📊  10 — PARSE SCRIPT OUTPUT\nestrae OUTPUT_BASENAME\nda riga OUTPUT_BASENAME=..."]:::code
+
+  N11["✍️  11 — COMPONI REPORT EMAIL\nHTML: file prodotto · fogli OK\nazioni suggerite per la settimana"]:::code
+
+  N12(["📧  12 — INVIA REPORT EMAIL ✓\nOggetto: Report YYYYMMDD\nnome file datato in evidenza"]):::email_ok
+
+  %% ── RAMO A — ERRORE FILE MANCANTE ───────────────────────────────────────
+
+  N13["⛔  13 — ERROR: FILE MANCANTE\ngenerazione messaggio\ncon nome file atteso"]:::error
+
+  N14(["📧  14 — EMAIL ERRORE FILE\nOggetto include OUTPUT_BASENAME\ncosa verificare nella cartella dati/"]):::email_err
+
+  %% ── RAMO B — ERRORE STRUTTURA / POWER QUERY ─────────────────────────────
+
+  N15["📝  15 — GENERA ISTRUZIONI POWER QUERY\nanalisi problemi strutturali\nistruzioni specifiche per colonna/riga/tipo"]:::pq
+
+  N16(["📧  16 — EMAIL ISTRUZIONI PQ\nAzioni dettagliate per l'utente\nda fare in Power Query / gestionale"]):::email_err
+
+  %% ── CONNESSIONI — FLOW PRINCIPALE ────────────────────────────────────────
+
+  N01 --> N02
+  N02 --> N03
+  N03 --> N04
+  N04 --> N05
+
+  N05 -- "✅ TRUE" --> N06
+  N06 --> N07
+  N07 --> N08
+
+  N08 -- "✅ TRUE" --> N09
+  N09 --> N10
+  N10 --> N11
+  N11 --> N12
+
+  %% ── CONNESSIONI — RAMO ERRORE FILE ──────────────────────────────────────
+
+  N05 -- "❌ FALSE" --> N13
+  N13 --> N14
+
+  %% ── CONNESSIONI — RAMO POWER QUERY ──────────────────────────────────────
+
+  N08 -- "❌ FALSE" --> N15
+  N15 --> N16
+
+  %% ── STILI ────────────────────────────────────────────────────────────────
+
+  classDef trigger   fill:#FF6D5A,stroke:#C0392B,color:#fff,font-weight:bold,rx:20
+  classDef set       fill:#2E4057,stroke:#4A6080,color:#fff,font-weight:bold
+  classDef code_new  fill:#6C3483,stroke:#9B59B6,color:#fff,font-weight:bold,stroke-width:3px
+  classDef cmd       fill:#1A5276,stroke:#2980B9,color:#fff,font-weight:bold
+  classDef if_node   fill:#784212,stroke:#E67E22,color:#fff,font-weight:bold
+  classDef error     fill:#922B21,stroke:#C0392B,color:#fff,font-weight:bold
+  classDef code      fill:#0E6655,stroke:#117A65,color:#fff,font-weight:bold
+  classDef pq        fill:#4A235A,stroke:#8E44AD,color:#fff,font-weight:bold
+  classDef email_ok  fill:#1E8449,stroke:#27AE60,color:#fff,font-weight:bold,rx:20
+  classDef email_err fill:#922B21,stroke:#E74C3C,color:#fff,font-weight:bold,rx:20

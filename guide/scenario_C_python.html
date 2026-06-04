@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scenario C — Python | Analisi KPI Abbigliamento</title>
+<style>
+  :root{--blu:#1F3864;--blu2:#2E4057;--acc:#117A65;--acc2:#0E6655;--ok:#27AE60;--warn:#E67E22;--crit:#C0392B;--bg:#F4F6F9;--card:#FFF;--txt:#222}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:14px;line-height:1.6}
+  header{background:linear-gradient(135deg,#1F3864,#117A65);color:#FFF;padding:28px 40px}
+  header h1{font-size:22px;margin-bottom:6px}
+  header p{font-size:13px;opacity:.85}
+  .badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:bold;margin-left:10px;background:#117A65;color:#FFF}
+  nav{background:var(--blu2);padding:10px 40px;display:flex;gap:8px;flex-wrap:wrap}
+  nav a{color:#BDC3C7;text-decoration:none;font-size:12px;padding:4px 10px;border-radius:4px}
+  nav a:hover{background:rgba(255,255,255,.1);color:#FFF}
+  main{max-width:1100px;margin:0 auto;padding:30px 20px}
+  .intro-box{background:#E8F8F5;border-left:4px solid var(--acc);padding:16px 20px;border-radius:4px;margin-bottom:28px}
+  .intro-box h2{color:var(--acc);font-size:16px;margin-bottom:8px}
+  h2.section{color:var(--blu);font-size:18px;margin:32px 0 14px;padding-bottom:6px;border-bottom:2px solid var(--acc)}
+  h3.sub{color:var(--acc2);font-size:15px;margin:20px 0 10px}
+  .card{background:var(--card);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.1);padding:20px 24px;margin-bottom:18px}
+  .step{display:flex;gap:16px;margin-bottom:20px;align-items:flex-start}
+  .step-num{min-width:36px;height:36px;background:var(--acc);color:#FFF;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:15px;flex-shrink:0}
+  .step-body h4{color:var(--acc2);font-size:14px;margin-bottom:6px;font-weight:bold}
+  .step-body p,.step-body li{font-size:13px;line-height:1.6}
+  .step-body ul{padding-left:18px;margin-top:6px}
+  code{background:#EEF;color:#C0392B;padding:1px 5px;border-radius:3px;font-size:12px;font-family:monospace}
+  pre{background:#1E1E1E;color:#D4D4D4;padding:14px 18px;border-radius:5px;font-size:12px;overflow-x:auto;margin:10px 0;line-height:1.6}
+  pre .kw{color:#569CD6} pre .str{color:#CE9178} pre .com{color:#6A9955} pre .fn{color:#DCDCAA} pre .num{color:#B5CEA8}
+  .warn-box{background:#FEF9E7;border-left:4px solid var(--warn);padding:12px 16px;border-radius:4px;font-size:13px;margin:12px 0}
+  .ok-box{background:#EAFAF1;border-left:4px solid var(--ok);padding:12px 16px;border-radius:4px;font-size:13px;margin:12px 0}
+  table{width:100%;border-collapse:collapse;font-size:12px;margin:12px 0}
+  th{background:var(--acc);color:#FFF;padding:8px 12px;text-align:left}
+  td{padding:7px 12px;border-bottom:1px solid #EEE}
+  tr:nth-child(even) td{background:#F8F9FA}
+  .col2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+  .file-tree{background:#1E1E1E;color:#D4D4D4;border-radius:5px;padding:16px 20px;font-family:monospace;font-size:13px;line-height:1.8}
+  .file-tree .dir{color:#569CD6} .file-tree .py{color:#DCDCAA} .file-tree .xlsx{color:#CE9178} .file-tree .html{color:#4EC9B0}
+  .output-sheet{background:#E8F8F5;border:1px solid #A9DFBF;border-radius:6px;padding:14px;margin-bottom:10px}
+  .output-sheet h4{color:var(--acc);font-size:13px;margin-bottom:6px;font-weight:bold}
+  .output-sheet p{font-size:12px;line-height:1.6}
+  footer{background:var(--blu);color:#BDC3C7;text-align:center;padding:16px;font-size:12px;margin-top:40px}
+  .toc{background:#FFF;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.08);padding:16px 24px;margin-bottom:28px}
+  .toc h3{color:var(--acc);font-size:14px;margin-bottom:10px}
+  .toc ol{padding-left:20px}
+  .toc li{font-size:13px;margin-bottom:4px}
+  .toc a{color:var(--acc);text-decoration:none}
+  .toc a:hover{text-decoration:underline}
+  @media(max-width:700px){.col2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Scenario C — Python <span class="badge">SCENARIO C</span></h1>
+  <p>Analisi KPI Abbigliamento · Script Python che legge i 3 xlsx e produce l'analisi consolidata</p>
+</header>
+<nav>
+  <a href="scenario_A_power_query.html">Scenario A</a>
+  <a href="scenario_B_power_bi.html">Scenario B</a>
+  <a href="scenario_C_python.html">▶ Scenario C</a>
+</nav>
+<main>
+
+<div class="intro-box">
+  <h2>Sintesi</h2>
+  <p>Lo script <code>analisi_kpi.py</code> legge i 3 file xlsx dei negozi, calcola i KPI derivati con pandas, identifica le anomalie rispetto alle soglie configurate e produce un file <code>analisi_consolidata.xlsx</code> con 5 fogli di analisi. Nessuna interfaccia grafica, nessun abbonamento: un file Python, tre input, un output.</p>
+  <p style="margin-top:8px"><strong>Prerequisiti:</strong> Python 3.9+ · <code>pip install pandas openpyxl</code></p>
+</div>
+
+<div class="toc">
+  <h3>Indice</h3>
+  <ol>
+    <li><a href="#struttura">Struttura del progetto</a></li>
+    <li><a href="#installazione">Installazione e configurazione</a></li>
+    <li><a href="#architettura">Architettura dello script</a></li>
+    <li><a href="#lettura">Lettura e normalizzazione dati (pandas)</a></li>
+    <li><a href="#kpi">Calcolo KPI e soglie di allerta</a></li>
+    <li><a href="#output">Struttura del file di output</a></li>
+    <li><a href="#esecuzione">Come eseguire lo script</a></li>
+    <li><a href="#personalizzazione">Personalizzazione e manutenzione</a></li>
+    <li><a href="#pro-contro">Pro e contro dello Scenario C</a></li>
+  </ol>
+</div>
+
+<h2 class="section" id="struttura">1. Struttura del progetto</h2>
+<div class="card">
+  <div class="file-tree">
+<span class="dir">Analisi_KPI_abbigliamento/</span><br>
+├── <span class="dir">dati/</span><br>
+│   ├── <span class="xlsx">Negozio_A_Centro.xlsx</span>      <span style="color:#6A9955"># input</span><br>
+│   ├── <span class="xlsx">Negozio_B_Periferia.xlsx</span>   <span style="color:#6A9955"># input</span><br>
+│   ├── <span class="xlsx">Negozio_C_Outlet.xlsx</span>      <span style="color:#6A9955"># input</span><br>
+│   └── <span class="xlsx">analisi_consolidata.xlsx</span>   <span style="color:#6A9955"># OUTPUT generato dallo script</span><br>
+├── <span class="dir">guide/</span><br>
+│   ├── <span class="html">scenario_A_power_query.html</span><br>
+│   ├── <span class="html">scenario_B_power_bi.html</span><br>
+│   └── <span class="html">scenario_C_python.html</span>     <span style="color:#6A9955"># questa guida</span><br>
+├── <span class="dir">script/</span><br>
+│   └── <span class="py">analisi_kpi.py</span>              <span style="color:#6A9955"># script principale</span><br>
+└── <span class="dir">n8n/</span>
+  </div>
+</div>
+
+<h2 class="section" id="installazione">2. Installazione e configurazione</h2>
+<div class="card">
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-body">
+      <h4>Verifica Python</h4>
+      <pre>python --version   # richiede 3.9+
+# se non installato: https://python.org/downloads</pre>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-body">
+      <h4>Installa le dipendenze</h4>
+      <pre>pip install pandas openpyxl
+# opzionale per grafici avanzati:
+pip install matplotlib seaborn</pre>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-body">
+      <h4>Configura i percorsi nel file analisi_kpi.py</h4>
+      <p>Apri lo script e modifica le variabili CONFIG nella sezione iniziale:</p>
+      <pre><span class="com"># Percorso della cartella dati (relativo o assoluto)</span>
+<span class="kw">DATA_DIR</span> = <span class="str">os.path.join(BASE_DIR, "..", "dati")</span>
+
+<span class="com"># Dizionario nome_negozio → nome_file</span>
+<span class="kw">FILES</span> = {
+    <span class="str">"Negozio A - Centro"</span>:    <span class="str">"Negozio_A_Centro.xlsx"</span>,
+    <span class="str">"Negozio B - Periferia"</span>: <span class="str">"Negozio_B_Periferia.xlsx"</span>,
+    <span class="str">"Negozio C - Outlet"</span>:    <span class="str">"Negozio_C_Outlet.xlsx"</span>,
+}</pre>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">4</div>
+    <div class="step-body">
+      <h4>Configura le soglie di allerta (opzionale)</h4>
+      <pre><span class="kw">SOGLIE</span> = {
+    <span class="str">"lfl_min"</span>:          <span class="num">-0.05</span>,   <span class="com"># LFL peggiore di -5%</span>
+    <span class="str">"conv_min"</span>:         <span class="num">0.15</span>,    <span class="com"># Conversione < 15%</span>
+    <span class="str">"margine_min"</span>:      <span class="num">0.25</span>,    <span class="com"># Margine < 25%</span>
+    <span class="str">"margine_critico"</span>:  <span class="num">0.15</span>,    <span class="com"># Margine < 15% = CRITICO</span>
+    <span class="str">"rotazione_min"</span>:    <span class="num">4.0</span>,     <span class="com"># Rotazione < 4x/anno</span>
+    <span class="str">"sconto_max"</span>:       <span class="num">0.30</span>,    <span class="com"># Sconto > 30%</span>
+    <span class="str">"fatt_ora_min"</span>:     <span class="num">100.0</span>,   <span class="com"># Fatt/Ora < 100 EUR</span>
+}</pre>
+    </div>
+  </div>
+</div>
+
+<h2 class="section" id="architettura">3. Architettura dello script</h2>
+<div class="card">
+  <p>Lo script è organizzato in funzioni modulari. Ogni funzione ha una responsabilità unica.</p>
+  <table>
+    <tr><th>Funzione</th><th>Input</th><th>Output</th><th>Responsabilità</th></tr>
+    <tr><td><code>load_store(path, name)</code></td><td>percorso xlsx, nome negozio</td><td>DataFrame pandas</td><td>Legge il file, rinomina colonne, calcola KPI derivati</td></tr>
+    <tr><td><code>kpi_color(kpi, value)</code></td><td>nome KPI, valore</td><td>hex colore</td><td>Determina il colore di cella in base alle soglie</td></tr>
+    <tr><td><code>sheet_mensile(wb, df)</code></td><td>workbook, DataFrame</td><td>worksheet</td><td>Scrive il riepilogo mensile tutti i negozi</td></tr>
+    <tr><td><code>sheet_anomalie(wb, df)</code></td><td>workbook, DataFrame</td><td>worksheet</td><td>Lista tutte le violazioni di soglia</td></tr>
+    <tr><td><code>sheet_benchmark(wb, df)</code></td><td>workbook, DataFrame</td><td>worksheet</td><td>Confronto annuale tra negozi vs best practice</td></tr>
+    <tr><td><code>sheet_trend(wb, df)</code></td><td>workbook, DataFrame</td><td>worksheet</td><td>Dati mensili per grafici + grafico fatturato</td></tr>
+    <tr><td><code>sheet_interventi(wb, df)</code></td><td>workbook, DataFrame</td><td>worksheet</td><td>Piano di intervento per negozio</td></tr>
+    <tr><td><code>main()</code></td><td>—</td><td>file xlsx</td><td>Orchestrazione: carica → processa → scrive output</td></tr>
+  </table>
+  <div class="ok-box">Il design modulare permette di aggiungere nuovi fogli di analisi senza toccare il codice esistente: basta creare una nuova funzione <code>sheet_nuova(wb, df)</code> e chiamarla nel main.</div>
+</div>
+
+<h2 class="section" id="lettura">4. Lettura e normalizzazione dati</h2>
+<div class="card">
+  <h3 class="sub">Lettura con pandas</h3>
+  <pre><span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+df = pd.read_excel(
+    path,
+    sheet_name=<span class="num">0</span>,      <span class="com"># primo foglio (KPI_Mensili)</span>
+    header=<span class="num">1</span>,          <span class="com"># la riga 2 (indice 1) è l'intestazione</span>
+    nrows=<span class="num">12</span>           <span class="com"># solo i 12 mesi, esclude totali</span>
+)</pre>
+
+  <h3 class="sub">Rinomina colonne e calcolo KPI</h3>
+  <pre><span class="com"># Rinomina colonne per posizione (più robusto di rinomina per nome)</span>
+col_map = {
+    df.columns[<span class="num">0</span>]:  <span class="str">"Mese"</span>,
+    df.columns[<span class="num">1</span>]:  <span class="str">"Fatturato"</span>,
+    df.columns[<span class="num">2</span>]:  <span class="str">"Fatturato_PY"</span>,
+    df.columns[<span class="num">4</span>]:  <span class="str">"Scontrini"</span>,
+    df.columns[<span class="num">5</span>]:  <span class="str">"Ingressi"</span>,
+    df.columns[<span class="num">8</span>]:  <span class="str">"UPT"</span>,
+    df.columns[<span class="num">10</span>]: <span class="str">"Sconto_pct"</span>,
+    df.columns[<span class="num">11</span>]: <span class="str">"Margine_pct"</span>,
+    df.columns[<span class="num">12</span>]: <span class="str">"Stock"</span>,
+    df.columns[<span class="num">14</span>]: <span class="str">"Ore"</span>,
+    df.columns[<span class="num">16</span>]: <span class="str">"Resi_pct"</span>,
+}
+df = df.rename(columns=col_map)
+
+<span class="com"># Calcolo KPI derivati (evita divisione per zero con where)</span>
+df[<span class="str">"LFL_pct"</span>]  = (df[<span class="str">"Fatturato"</span>] - df[<span class="str">"Fatturato_PY"</span>]) / df[<span class="str">"Fatturato_PY"</span>]
+df[<span class="str">"Conv_pct"</span>] = df[<span class="str">"Scontrini"</span>] / df[<span class="str">"Ingressi"</span>]
+df[<span class="str">"Fatt_ora"</span>] = df[<span class="str">"Fatturato"</span>] / df[<span class="str">"Ore"</span>]
+df[<span class="str">"Rotazione"</span>]= df[<span class="str">"Fatturato"</span>] * <span class="num">12</span> / df[<span class="str">"Stock"</span>]
+df[<span class="str">"Negozio"</span>]  = store_name</pre>
+
+  <div class="warn-box"><strong>Attenzione ai tipi di dato:</strong> pandas a volte legge le percentuali come stringhe se la cella Excel è formattata come testo. Aggiungi <code>pd.to_numeric(df['Margine_pct'], errors='coerce')</code> per gestire i casi edge senza far crashare lo script.</div>
+</div>
+
+<h2 class="section" id="kpi">5. Calcolo KPI e soglie di allerta</h2>
+<div class="card">
+  <h3 class="sub">Funzione di colorazione automatica</h3>
+  <pre><span class="kw">def</span> <span class="fn">kpi_color</span>(kpi, value):
+    <span class="str">"""Ritorna il codice colore hex in base a KPI e valore."""</span>
+    s = SOGLIE
+    <span class="kw">if</span> kpi == <span class="str">"LFL %"</span>:
+        <span class="kw">if</span> value < s[<span class="str">"lfl_min"</span>]: <span class="kw">return</span> C_ALERT   <span class="com"># arancio</span>
+        <span class="kw">if</span> value < <span class="num">0</span>:           <span class="kw">return</span> C_WARN    <span class="com"># giallo</span>
+        <span class="kw">return</span> C_OK                                <span class="com"># verde</span>
+    <span class="kw">if</span> kpi == <span class="str">"Margine Lordo %"</span>:
+        <span class="kw">if</span> value < s[<span class="str">"margine_critico"</span>]: <span class="kw">return</span> C_CRIT   <span class="com"># rosso</span>
+        <span class="kw">if</span> value < s[<span class="str">"margine_min"</span>]:    <span class="kw">return</span> C_ALERT  <span class="com"># arancio</span>
+        <span class="kw">return</span> C_OK
+    <span class="com"># ... altri KPI</span></pre>
+
+  <h3 class="sub">Matrice delle soglie</h3>
+  <table>
+    <tr><th>KPI</th><th>Verde (OK)</th><th>Giallo</th><th>Arancio (Allerta)</th><th>Rosso (Critico)</th></tr>
+    <tr><td>LFL %</td><td>&ge; 0%</td><td>0% – -5%</td><td>&lt; -5%</td><td>—</td></tr>
+    <tr><td>Tasso Conv. %</td><td>&ge; 15%</td><td>—</td><td>&lt; 15%</td><td>—</td></tr>
+    <tr><td>Margine %</td><td>&ge; 25%</td><td>—</td><td>15–25%</td><td>&lt; 15%</td></tr>
+    <tr><td>Rotazione Stock</td><td>&ge; 4x</td><td>—</td><td>&lt; 4x</td><td>—</td></tr>
+    <tr><td>Sconto %</td><td>&le; 30%</td><td>—</td><td>&gt; 30%</td><td>—</td></tr>
+    <tr><td>Fatt/Ora</td><td>&ge; 100 EUR</td><td>&lt; 100 EUR</td><td>—</td><td>—</td></tr>
+  </table>
+</div>
+
+<h2 class="section" id="output">6. Struttura del file di output</h2>
+<div class="card">
+  <p>Il file <code>analisi_consolidata.xlsx</code> contiene 5 fogli, ognuno con un obiettivo preciso:</p>
+  <div class="output-sheet">
+    <h4>Foglio 1 — Riepilogo Mensile</h4>
+    <p>Matrice mese × KPI × negozio. 12 righe, una per mese. Colonne raggruppate per negozio con codice colore automatico. Riga totale con somme (Fatturato) e medie (tutti gli altri KPI). <strong>Uso principale:</strong> lettura rapida lunedì mattina.</p>
+  </div>
+  <div class="output-sheet">
+    <h4>Foglio 2 — Anomalie e Allerte</h4>
+    <p>Lista tabellare di tutte le violazioni di soglia: Negozio · Mese · KPI · Valore · Soglia · Tipo (ALLERTA/CRITICO). Ordinata per negozio e mese. <strong>Uso principale:</strong> prioritizzazione interventi.</p>
+  </div>
+  <div class="output-sheet">
+    <h4>Foglio 3 — Benchmark Negozi</h4>
+    <p>Confronto annuale tra i 3 negozi su tutti i KPI aggregati. Colonna extra con la best practice di riferimento. Formattazione condizionale colore. <strong>Uso principale:</strong> presentazione al management.</p>
+  </div>
+  <div class="output-sheet">
+    <h4>Foglio 4 — Trend Mensile</h4>
+    <p>Dati mensili per fatturato e LFL% strutturati per grafici. Include un grafico a barre del fatturato mensile per negozio generato dallo script. <strong>Uso principale:</strong> base per presentazioni.</p>
+  </div>
+  <div class="output-sheet">
+    <h4>Foglio 5 — Interventi Consigliati</h4>
+    <p>Piano d'azione precompilato per negozio: problema rilevato → azione consigliata → priorità (CRITICA/ALTA/MEDIA). <strong>Uso principale:</strong> report operativo per i responsabili di area.</p>
+  </div>
+</div>
+
+<h2 class="section" id="esecuzione">7. Come eseguire lo script</h2>
+<div class="card">
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-body">
+      <h4>Esecuzione base</h4>
+      <pre><span class="com"># Naviga nella cartella dello script</span>
+cd /percorso/Analisi_KPI_abbigliamento/script
+
+<span class="com"># Esegui lo script</span>
+python analisi_kpi.py</pre>
+      <p>L'output apparirà in console con il log di ogni fase. Il file <code>analisi_consolidata.xlsx</code> viene creato (o sovrascritto) nella cartella <code>dati/</code>.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-body">
+      <h4>Output console atteso</h4>
+      <pre>============================================================
+  ANALISI KPI ABBIGLIAMENTO — Scenario C (Python)
+  04/06/2026 09:24:37
+============================================================
+
+  Caricamento: Negozio_A_Centro.xlsx
+    OK — 12 righe, fatturato totale: EUR 1.082.000
+  Caricamento: Negozio_B_Periferia.xlsx
+    OK — 12 righe, fatturato totale: EUR 812.000
+  Caricamento: Negozio_C_Outlet.xlsx
+    OK — 12 righe, fatturato totale: EUR 986.000
+
+  Costruzione file di output...
+    [OK] Riepilogo Mensile
+    [OK] Anomalie e Allerte
+    [OK] Benchmark Negozi
+    [OK] Trend Mensile
+    [OK] Interventi Consigliati
+
+  Output salvato: .../dati/analisi_consolidata.xlsx
+============================================================</pre>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-body">
+      <h4>Automazione con Task Scheduler (Windows) o cron (Linux/Mac)</h4>
+      <pre><span class="com"># Windows — Task Scheduler: esegui ogni lunedì alle 07:00</span>
+schtasks /create /tn "KPI Abbigliamento" /tr "python C:\...\analisi_kpi.py" /sc weekly /d MON /st 07:00
+
+<span class="com"># Linux/Mac — crontab</span>
+0 7 * * 1 /usr/bin/python3 /percorso/analisi_kpi.py >> /var/log/kpi.log 2>&1</pre>
+    </div>
+  </div>
+  <div class="ok-box"><strong>Integrazione con n8n:</strong> il nodo "Execute Command" di n8n può richiamare questo script come parte di un workflow automatizzato. Vedi la sezione n8n di questo progetto per il workflow completo.</div>
+</div>
+
+<h2 class="section" id="personalizzazione">8. Personalizzazione e manutenzione</h2>
+<div class="card">
+  <div class="col2">
+    <div>
+      <strong>Aggiungere un nuovo negozio</strong>
+      <pre style="font-size:11px">FILES = {
+  ...,
+  <span class="str">"Negozio D - Nord"</span>: <span class="str">"Negozio_D_Nord.xlsx"</span>,
+}</pre>
+      <p style="font-size:13px">Il loop principale nel main() gestisce automaticamente N negozi senza modifiche al codice.</p>
+    </div>
+    <div>
+      <strong>Aggiungere un nuovo foglio di analisi</strong>
+      <pre style="font-size:11px"><span class="kw">def</span> <span class="fn">sheet_nuovo</span>(wb, df_all):
+    ws = wb.create_sheet(<span class="str">"Nuovo Foglio"</span>)
+    <span class="com"># logica personalizzata</span>
+    <span class="kw">return</span> ws
+
+<span class="com"># Nel main():</span>
+sheet_nuovo(wb, df_all)
+<span class="kw">print</span>(<span class="str">"    [OK] Nuovo Foglio"</span>)</pre>
+    </div>
+  </div>
+  <div style="margin-top:16px">
+    <strong>Modificare le soglie senza toccare il codice</strong>
+    <p style="font-size:13px;margin-top:6px">Sposta il dizionario SOGLIE in un file JSON separato (<code>config.json</code>) e caricalo con <code>json.load()</code>. Questo permette di modificare le soglie senza aprire il codice Python:</p>
+    <pre><span class="kw">import</span> json
+<span class="kw">with</span> open(<span class="str">"config.json"</span>) <span class="kw">as</span> f:
+    SOGLIE = json.load(f)</pre>
+  </div>
+</div>
+
+<h2 class="section" id="pro-contro">9. Pro e contro dello Scenario C</h2>
+<div class="card">
+  <div class="col2">
+    <div>
+      <strong style="color:var(--ok)">✔ Pro</strong>
+      <ul style="margin-top:8px;font-size:13px;padding-left:18px">
+        <li>Nessun costo di licenza: Python è open source</li>
+        <li>Massima flessibilità: puoi fare qualsiasi analisi statistica</li>
+        <li>Automatizzabile completamente (cron, Task Scheduler, n8n)</li>
+        <li>Scala a qualsiasi numero di negozi senza modifiche al codice</li>
+        <li>Output xlsx compatibile con qualsiasi utente</li>
+        <li>Versionabile con Git: storico di tutte le modifiche all'analisi</li>
+        <li>Estendibile con Machine Learning (forecast vendite, anomaly detection)</li>
+      </ul>
+    </div>
+    <div>
+      <strong style="color:var(--crit)">✗ Contro</strong>
+      <ul style="margin-top:8px;font-size:13px;padding-left:18px">
+        <li>Richiede competenze Python (anche base) per la manutenzione</li>
+        <li>Nessuna interfaccia visiva durante l'analisi</li>
+        <li>I grafici nell'output xlsx sono meno interattivi di Power BI</li>
+        <li>Debugging richiede lettura del codice, non è point-and-click</li>
+        <li>Dipendenze da gestire (aggiornamenti librerie, compatibilità)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="warn-box" style="margin-top:16px"><strong>Quando scegliere lo Scenario C:</strong> hai competenze Python (anche base), vuoi automatizzare il processo end-to-end senza dipendere da licenze, prevedi di integrare analisi più sofisticate (ML, forecasting), oppure vuoi integrare l'analisi in un pipeline n8n o un sistema CI/CD.</div>
+</div>
+
+</main>
+<footer>
+  <p>Analisi KPI Abbigliamento · Scenario C — Python · 2025</p>
+</footer>
+</body>
+</html>

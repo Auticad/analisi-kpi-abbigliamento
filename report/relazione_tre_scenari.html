@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relazione — Analisi KPI Abbigliamento 2025</title>
+<style>
+  :root{--blu:#1F3864;--blu2:#2E4057;--acc:#C0392B;--ok:#1E8449;--warn:#884400;--bg:#F4F6F9;--card:#FFF;--txt:#1A1A1A}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Georgia,serif;background:var(--bg);color:var(--txt);font-size:15px;line-height:1.75}
+  header{background:var(--blu);color:#FFF;padding:36px 48px}
+  .hdr-meta{font-size:12px;opacity:.7;margin-bottom:8px;font-family:Arial,sans-serif;letter-spacing:.5px;text-transform:uppercase}
+  header h1{font-size:26px;line-height:1.3;margin-bottom:8px}
+  header p{font-size:14px;opacity:.85;font-family:Arial,sans-serif}
+  .exec-summary{background:#FFF;border-left:5px solid var(--acc);padding:20px 28px;margin:0;font-family:Arial,sans-serif;font-size:14px;line-height:1.65}
+  .exec-summary h2{color:var(--acc);font-size:16px;margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px}
+  main{max-width:950px;margin:0 auto;padding:36px 20px}
+  h2.sec{color:var(--blu);font-size:20px;margin:40px 0 16px;padding-bottom:8px;border-bottom:2px solid var(--blu);font-family:Arial,sans-serif}
+  h3.sub{color:var(--blu2);font-size:16px;margin:24px 0 10px;font-family:Arial,sans-serif}
+  p{margin-bottom:14px}
+  .card{background:var(--card);border-radius:6px;box-shadow:0 1px 5px rgba(0,0,0,.1);padding:22px 28px;margin-bottom:22px}
+  .store-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+  .store-name{color:var(--blu);font-size:17px;font-weight:bold;font-family:Arial,sans-serif}
+  .store-badge{font-size:11px;font-family:Arial,sans-serif;font-weight:bold;padding:4px 12px;border-radius:12px}
+  .badge-crit{background:#FDEDEC;color:#922B21;border:1px solid #E74C3C}
+  .badge-alta{background:#FDEBD0;color:#7E5109;border:1px solid #E67E22}
+  .badge-cronica{background:#F5EEF8;color:#6C3483;border:1px solid #8E44AD}
+  table.kpi-tbl{width:100%;border-collapse:collapse;font-family:Arial,sans-serif;font-size:13px;margin:14px 0}
+  table.kpi-tbl th{background:var(--blu);color:#FFF;padding:8px 12px;text-align:left}
+  table.kpi-tbl td{padding:7px 12px;border-bottom:1px solid #EEE}
+  table.kpi-tbl tr:nth-child(even) td{background:#F8F9FA}
+  .kpi-red{color:#C0392B;font-weight:bold}
+  .kpi-ok{color:#1E8449;font-weight:bold}
+  .kpi-warn{color:#884400;font-weight:bold}
+  .col2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:12px}
+  .azione{background:#F0F3F4;border-radius:5px;padding:12px 16px;margin-bottom:10px;font-family:Arial,sans-serif;font-size:13px}
+  .azione .prio{font-size:11px;font-weight:bold;padding:2px 8px;border-radius:8px;float:right;margin-left:8px}
+  .prio-critica{background:#E74C3C;color:#FFF}
+  .prio-alta{background:#E67E22;color:#FFF}
+  .prio-media{background:#F39C12;color:#FFF}
+  .scenario-box{background:var(--card);border:2px solid var(--blu);border-radius:8px;padding:20px 24px;margin-bottom:20px}
+  .scenario-box h3{color:var(--blu);font-size:16px;margin-bottom:12px;font-family:Arial,sans-serif;display:flex;align-items:center;gap:10px}
+  .sc-num{background:var(--blu);color:#FFF;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;flex-shrink:0;font-family:Arial,sans-serif}
+  .sc-attr{font-family:Arial,sans-serif;font-size:12px}
+  .sc-attr table{border-collapse:collapse;width:100%}
+  .sc-attr td{padding:5px 10px;border-bottom:1px solid #E8E8E8;font-size:12px}
+  .sc-attr td:first-child{font-weight:bold;color:var(--blu2);width:40%}
+  .verdetto{background:var(--blu);color:#FFF;border-radius:6px;padding:18px 24px;margin-top:24px;font-family:Arial,sans-serif}
+  .verdetto h3{font-size:16px;margin-bottom:10px;color:#ECF0F1}
+  .verdetto p{font-size:13px;line-height:1.6;margin-bottom:8px}
+  .highlight{background:#FEF9E7;border-left:4px solid #F39C12;padding:12px 16px;font-family:Arial,sans-serif;font-size:13px;margin:16px 0;border-radius:3px}
+  footer{background:var(--blu);color:#BDC3C7;text-align:center;padding:16px;font-size:12px;font-family:Arial,sans-serif;margin-top:40px}
+  @media(max-width:700px){.col2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr-meta">Relazione di analisi · Giugno 2026 · Uso interno</div>
+  <h1>Analisi KPI Punti Vendita Abbigliamento<br>Scenari di intervento 2025–2026</h1>
+  <p>Catena a 3 punti vendita · Crisi differenziate per negozio + crisi comune da luglio 2025</p>
+</header>
+
+<div class="exec-summary">
+  <h2>Sintesi esecutiva</h2>
+  <p>L'analisi dei KPI mensili 2025 dei tre punti vendita evidenzia tre scenari di crisi distinti che si sovrappongono a una crisi comune a partire da luglio. Il Negozio A (Centro Milano) ha accumulato un eccesso di stock che ha compresso i margini dal 53% al 35% in cinque mesi. Il Negozio B (Periferia) ha subito un crollo del personale senior a giugno, con perdita di produttività quantificabile in circa 70.000 EUR di mancato fatturato nel semestre. Il Negozio C (Outlet) opera con margini strutturalmente insufficienti: la media annua del 16,5% è incompatibile con la sostenibilità a lungo termine. La crisi comune — calo della conversion rate del 15% e LFL negativo da luglio — amplifica tutti e tre i problemi individuali. Il piano di intervento proposto distingue azioni urgenti (entro 30 giorni), tattiche (30–90 giorni) e strutturali (oltre 90 giorni).</p>
+</div>
+
+<main>
+
+<h2 class="sec">1. Analisi per punto vendita</h2>
+
+<div class="card">
+  <div class="store-header">
+    <span class="store-name">Negozio A — Centro Milano</span>
+    <span class="store-badge badge-crit">CRISI STOCK · ALTA PRIORITA</span>
+  </div>
+  <p>Il negozio di maggiore fatturato assoluto (1.082.000 EUR annui) ha registrato la performance peggiore in termini di deterioramento dei KPI. La causa radice è identificata in una gestione degli ordini errata nella stagione primavera-estate 2025: uno stock acquistato in eccesso rispetto alla capacità di assorbimento del punto vendita.</p>
+
+  <table class="kpi-tbl">
+    <tr><th>KPI</th><th>Gennaio</th><th>Aprile (inizio crisi)</th><th>Agosto (picco)</th><th>Dicembre</th></tr>
+    <tr><td>Fatturato (EUR)</td><td>72.000</td><td>105.000</td><td class="kpi-warn">58.000</td><td class="kpi-red">138.000 (-9.2% LFL)</td></tr>
+    <tr><td>Margine Lordo %</td><td class="kpi-ok">52%</td><td class="kpi-warn">48%</td><td class="kpi-red">35%</td><td class="kpi-warn">46%</td></tr>
+    <tr><td>Sconto Medio %</td><td class="kpi-ok">12%</td><td class="kpi-warn">18%</td><td class="kpi-red">35%</td><td class="kpi-warn">22%</td></tr>
+    <tr><td>Stock (EUR)</td><td>82.000</td><td class="kpi-warn">115.000</td><td class="kpi-red">172.000 (+110%)</td><td class="kpi-warn">118.000</td></tr>
+    <tr><td>Rotazione Stock (x/anno)</td><td class="kpi-ok">10.5x</td><td class="kpi-warn">10.9x</td><td class="kpi-red">4.1x</td><td class="kpi-warn">14.1x</td></tr>
+    <tr><td>LFL %</td><td class="kpi-ok">+2.9%</td><td class="kpi-ok">+2.9%</td><td class="kpi-red">-14.7%</td><td class="kpi-red">-9.2%</td></tr>
+  </table>
+
+  <p>La correlazione tra sconto e margine è lineare e negativa: ogni punto percentuale aggiunto allo sconto ha ridotto il margine di circa 0.7 punti. Con sconti al 35% in agosto, il negozio ha operato al di sotto della soglia di contribuzione minima stimata al 40%.</p>
+
+  <h3 class="sub">Interventi prioritari — Negozio A</h3>
+  <div class="azione"><span class="prio prio-critica">URGENTE</span><strong>Campagna smaltimento stock mirata:</strong> analisi ABC per categoria — identificare gli articoli Classe C (bassa rotazione, bassa marginalità) e costruire una promozione dedicata con tetto di sconto definito a priori, non negoziato reparto per reparto.</div>
+  <div class="azione"><span class="prio prio-alta">ALTA</span><strong>Revisione OTB per stagione AW 2026:</strong> l'Open-To-Buy della prossima stagione deve incorporare i dati di sell-through reali del 2025. Bloccare gli ordini di riassortimento finché lo stock attuale non scende sotto il 60% del valore di picco.</div>
+  <div class="azione"><span class="prio prio-alta">ALTA</span><strong>Definizione prezzi minimi per categoria:</strong> eliminare la pratica dello sconto discrezionale. Introdurre una pricing ladder (prezzo pieno → sconto programmato → liquidazione) con livelli predefiniti e non derogabili senza autorizzazione di area.</div>
+  <div class="azione"><span class="prio prio-media">MEDIA</span><strong>Clienteling su top customers:</strong> il calo del conversion rate da luglio suggerisce una riduzione della frequenza di visita dei clienti abituali. Un programma di riattivazione (comunicazione diretta ai clienti con acquisti negli ultimi 12 mesi) può generare fatturato incrementale senza dipendere dal traffico.</div>
+</div>
+
+<div class="card">
+  <div class="store-header">
+    <span class="store-name">Negozio B — Periferia (Centro Commerciale)</span>
+    <span class="store-badge badge-alta">CRISI PERSONALE · ALTA PRIORITA</span>
+  </div>
+  <p>Il negozio in centro commerciale (812.000 EUR annui) ha registrato un evento discreto e databile: le dimissioni di due addetti senior a giugno 2025. L'impatto è stato immediato e misurabile: le ore lavorate sono calate del 26% rispetto alla media precedente, il fatturato per ora ha toccato il minimo annuo (79 EUR/ora ad agosto vs 89 EUR/ora a maggio), e il like-for-like non si è più ripreso, chiudendo l'anno a -12% sul punto vendita precedente.</p>
+
+  <table class="kpi-tbl">
+    <tr><th>KPI</th><th>Gennaio–Maggio (media)</th><th>Giugno (inizio crisi)</th><th>Agosto (minimo)</th><th>Dicembre</th></tr>
+    <tr><td>Ore Lavorate</td><td class="kpi-ok">658</td><td class="kpi-red">520 (-21%)</td><td class="kpi-red">450 (-32%)</td><td class="kpi-warn">720</td></tr>
+    <tr><td>Fatturato/Ora (EUR)</td><td class="kpi-ok">97</td><td class="kpi-warn">119</td><td class="kpi-red">122</td><td class="kpi-warn">122</td></tr>
+    <tr><td>LFL %</td><td class="kpi-ok">+3.9%</td><td class="kpi-red">-4.6%</td><td class="kpi-red">-11.3%</td><td class="kpi-red">-10.2%</td></tr>
+    <tr><td>Resi %</td><td>1.8%</td><td>2.5%</td><td class="kpi-warn">3.2%</td><td>2.0%</td></tr>
+    <tr><td>Conv. Rate</td><td class="kpi-ok">24.9%</td><td class="kpi-warn">25.1%</td><td class="kpi-warn">24.3%</td><td class="kpi-warn">26.4%</td></tr>
+  </table>
+
+  <p>Un dato controintuitivo: il fatturato per ora in giugno e luglio appare più alto della media perché il denominatore (ore) è crollato prima del fatturato. Il problema reale emerge da agosto: sia le ore che il fatturato calano insieme, segnalando che la carenza di personale sta limitando la capacità operativa del negozio in modo strutturale.</p>
+
+  <h3 class="sub">Interventi prioritari — Negozio B</h3>
+  <div class="azione"><span class="prio prio-critica">URGENTE</span><strong>Analisi del gap salariale e piano di retention:</strong> le dimissioni di due senior nello stesso periodo non sono casuali. Verificare se il gap retributivo vs mercato o le condizioni operative sono la causa. Un'uscita senior in retail costa mediamente 3–6 mesi di formazione del sostituto.</div>
+  <div class="azione"><span class="prio prio-alta">ALTA</span><strong>Revisione piano turni basata su dati di traffico:</strong> con il personale ridotto, ottimizzare il presidio nelle fasce orarie con più ingressi (tipicamente venerdì sera, sabato, domenica per un centro commerciale). Evitare la distribuzione uniforme dei turni su tutti i giorni.</div>
+  <div class="azione"><span class="prio prio-alta">ALTA</span><strong>Programma di formazione accelerata nuovi assunti:</strong> i resi al 3.2% ad agosto indicano qualità del servizio in calo. Il nuovo personale deve arrivare a standard di vendita entro 60 giorni: costruire un percorso strutturato con affiancamento, non un ingresso autonomo.</div>
+  <div class="azione"><span class="prio prio-media">MEDIA</span><strong>KPI individuali settimanali:</strong> introdurre il monitoraggio settimanale di Fatt/Ora per addetto. Target minimo: 100 EUR/ora. Questo rende visibile il delta tra l'addetto formato e quello ancora in apprendimento, e permette interventi precoci.</div>
+</div>
+
+<div class="card">
+  <div class="store-header">
+    <span class="store-name">Negozio C — Outlet</span>
+    <span class="store-badge badge-cronica">CRISI MARGINI CRONICA</span>
+  </div>
+  <p>Il negozio outlet è il caso strutturalmente più critico. Non si tratta di un evento puntuale (come lo stock di A o le dimissioni di B), ma di un modello di business che genera sistematicamente margini insufficienti. Un margine lordo medio del 16,5% significa che su ogni 100 EUR di fatturato, solo 16,50 EUR contribuiscono alla copertura dei costi fissi — con un break-even point probabilmente non raggiunto per buona parte dell'anno.</p>
+
+  <table class="kpi-tbl">
+    <tr><th>KPI</th><th>Gennaio</th><th>Giugno</th><th>Luglio</th><th>Agosto (minimo)</th><th>Dicembre</th></tr>
+    <tr><td>Margine Lordo %</td><td class="kpi-red">18%</td><td class="kpi-red">17%</td><td class="kpi-red">14%</td><td class="kpi-red">12%</td><td class="kpi-red">15%</td></tr>
+    <tr><td>Sconto Medio %</td><td class="kpi-warn">38%</td><td class="kpi-warn">40%</td><td class="kpi-red">45%</td><td class="kpi-red">48%</td><td class="kpi-red">42%</td></tr>
+    <tr><td>Fatturato (EUR)</td><td>75.000</td><td>78.000</td><td class="kpi-warn">90.000</td><td>95.000</td><td>80.000</td></tr>
+    <tr><td>LFL %</td><td class="kpi-ok">+4.2%</td><td>0%</td><td class="kpi-red">-5.3%</td><td class="kpi-red">-6.9%</td><td class="kpi-warn">-2.4%</td></tr>
+    <tr><td>Scontrini</td><td>1.650</td><td>1.730</td><td>2.000</td><td>2.100</td><td>1.780</td></tr>
+  </table>
+
+  <p>Il paradosso del Negozio C: genera il secondo fatturato assoluto della catena (986.000 EUR) e il maggior numero di transazioni, ma è probabilmente il negozio meno redditizio in termini assoluti. Il volume non compensa l'erosione del margine. Luglio e agosto, con sconti al 45–48%, rappresentano una zona di quasi break-even o perdita operativa.</p>
+
+  <h3 class="sub">Interventi prioritari — Negozio C</h3>
+  <div class="azione"><span class="prio prio-critica">URGENTE</span><strong>Introduzione di un tetto massimo di sconto al 30%:</strong> superare questa soglia erode il margine oltre la sostenibilità. Ogni derogation richiede autorizzazione del responsabile di area. I saldi di luglio-agosto possono avere una finestra temporale di eccezione fino al 40%, ma non oltre.</div>
+  <div class="azione"><span class="prio prio-critica">URGENTE</span><strong>ABC analysis del catalogo prodotto:</strong> identificare gli articoli a bassa marginalità che stanno guidando lo sconto medio verso l'alto. Smettere di acquistare prodotti la cui marginalità piena (senza sconto) non supera il 40% del prezzo di vendita.</div>
+  <div class="azione"><span class="prio prio-alta">ALTA</span><strong>Introduzione di una fascia prodotto premium:</strong> aggiungere almeno il 20% del mix con prodotti a pieno prezzo (marginalità 50%+). Questo non richiede di abbandonare il posizionamento outlet, ma di costruire un "ancora" di prezzo più alta che tira la media del margine verso l'alto.</div>
+  <div class="azione"><span class="prio prio-media">MEDIA</span><strong>Rinegoziazione condizioni di acquisto:</strong> con 986.000 EUR di fatturato e volumi elevati di transazioni, il negozio ha un potere negoziale che potrebbe non stare sfruttando. Riduzione del 2–3% sul costo di acquisto si traduce direttamente in margine senza toccare i prezzi di vendita.</div>
+</div>
+
+<h2 class="sec">2. Crisi comune — Tutti e tre i negozi</h2>
+<div class="card">
+  <p>Da luglio 2025, tutti e tre i punti vendita mostrano contemporaneamente: (1) LFL negativo, (2) calo del tasso di conversione (-15% rispetto ai mesi precedenti), (3) rallentamento del traffico ingressi. Questo pattern comune suggerisce un fattore esterno o sistemico, non riconducibile a problemi individuali di gestione.</p>
+  <div class="col2">
+    <div>
+      <strong>Ipotesi più credibili</strong>
+      <ul style="margin-top:8px;font-size:13px;padding-left:16px">
+        <li><strong>Crescita e-commerce:</strong> la concorrenza degli acquisti online erode il traffico fisico in modo strutturale, non stagionale. Il calo non si è ripreso in settembre come in anni precedenti.</li>
+        <li><strong>Contrazione del potere d'acquisto:</strong> l'inflazione del 2024–2025 ha ridotto la spesa discrezionale. Il settore abbigliamento è particolarmente esposto.</li>
+        <li><strong>Posizionamento non difeso:</strong> nessuno dei tre negozi ha un differenziatore forte rispetto all'online sulle categorie che vende.</li>
+      </ul>
+    </div>
+    <div>
+      <strong>Interventi sistemici</strong>
+      <ul style="margin-top:8px;font-size:13px;padding-left:16px">
+        <li>Analisi del traffico per fascia oraria: identificare i picchi residui e presidiarli meglio</li>
+        <li>Campagna generazione traffico locale (social, eventi in-store, collaborazioni)</li>
+        <li>Differenziazione vs online: esperienza, personalizzazione, servizio</li>
+        <li>Revisione del piano commerciale con cadenza mensile, non trimestrale, fino a recupero LFL positivo</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<h2 class="sec">3. Confronto tra i tre scenari di analisi</h2>
+
+<div class="scenario-box">
+  <h3><span class="sc-num">A</span>Scenario A — Power Query &amp; Excel</h3>
+  <div class="sc-attr">
+    <table>
+      <tr><td>Tempo di setup</td><td>4–8 ore</td></tr>
+      <tr><td>Costo</td><td>Zero (incluso in Microsoft 365)</td></tr>
+      <tr><td>Competenze richieste</td><td>Excel intermedio, Power Query base</td></tr>
+      <tr><td>Aggiornamento</td><td>Manuale (1 click) o automatico all'apertura</td></tr>
+      <tr><td>Condivisione</td><td>File xlsx via email o SharePoint</td></tr>
+      <tr><td>Limite principale</td><td>Scala male oltre 5–6 negozi, no interfaccia web</td></tr>
+      <tr><td>Adatto per</td><td>Team piccoli, startup dell'analisi, setup rapido</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="scenario-box">
+  <h3><span class="sc-num">B</span>Scenario B — Power BI</h3>
+  <div class="sc-attr">
+    <table>
+      <tr><td>Tempo di setup</td><td>1–2 giorni lavorativi</td></tr>
+      <tr><td>Costo</td><td>~10 EUR/utente/mese (licenza Pro)</td></tr>
+      <tr><td>Competenze richieste</td><td>Power BI Desktop, DAX base</td></tr>
+      <tr><td>Aggiornamento</td><td>Pianificato automatico (Service)</td></tr>
+      <tr><td>Condivisione</td><td>URL web, Teams, app mobile</td></tr>
+      <tr><td>Limite principale</td><td>Costo licenza, curva DAX, no editing dati</td></tr>
+      <tr><td>Adatto per</td><td>Team di 3+ persone, catene 5+ negozi, management non tecnico</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="scenario-box">
+  <h3><span class="sc-num">C</span>Scenario C — Python</h3>
+  <div class="sc-attr">
+    <table>
+      <tr><td>Tempo di setup</td><td>2–4 ore (script già pronto)</td></tr>
+      <tr><td>Costo</td><td>Zero (open source)</td></tr>
+      <tr><td>Competenze richieste</td><td>Python base, terminale</td></tr>
+      <tr><td>Aggiornamento</td><td>Automatizzabile (cron, Task Scheduler, n8n)</td></tr>
+      <tr><td>Condivisione</td><td>File xlsx di output</td></tr>
+      <tr><td>Limite principale</td><td>No interfaccia visiva, richiede manutenzione codice</td></tr>
+      <tr><td>Adatto per</td><td>Chi ha competenze Python, vuole automazione completa, prevede analisi ML future</td></tr>
+    </table>
+  </div>
+</div>
+
+<h2 class="sec">4. Piano d'azione — Roadmap temporale</h2>
+<div class="card">
+  <h3 class="sub">Entro 30 giorni — Azioni urgenti</h3>
+  <ul style="font-size:14px;padding-left:20px;margin-bottom:16px">
+    <li style="margin-bottom:8px"><strong>Negozio A:</strong> avviare campagna smaltimento stock con tetti di sconto definiti. Bloccare nuovi ordini SS26 fino a verifica giacenze.</li>
+    <li style="margin-bottom:8px"><strong>Negozio B:</strong> condurre exit interview retroattiva, analisi gap salariale. Avviare selezione sostituti se non già completata.</li>
+    <li style="margin-bottom:8px"><strong>Negozio C:</strong> comunicare al buyer il tetto di sconto massimo 30%. Identificare i 10 articoli a margine peggiore e rimuoverli dal prossimo ordine.</li>
+    <li style="margin-bottom:8px"><strong>Tutti:</strong> implementare il monitoraggio settimanale dei KPI (qualsiasi scenario scelto tra A, B, C).</li>
+  </ul>
+  <h3 class="sub">30–90 giorni — Azioni tattiche</h3>
+  <ul style="font-size:14px;padding-left:20px;margin-bottom:16px">
+    <li style="margin-bottom:8px">Revisione del piano commerciale H2 2026 con obiettivi LFL per negozio</li>
+    <li style="margin-bottom:8px">Definizione pricing ladder per Negozio A e policy sconto per Negozio C</li>
+    <li style="margin-bottom:8px">Completamento formazione nuovo personale Negozio B con test di competenza prodotto</li>
+    <li style="margin-bottom:8px">Analisi traffico per fascia oraria su tutti i negozi (richiede dati contapersone)</li>
+  </ul>
+  <h3 class="sub">Oltre 90 giorni — Azioni strutturali</h3>
+  <ul style="font-size:14px;padding-left:20px">
+    <li style="margin-bottom:8px">Valutare il riposizionamento parziale del Negozio C: sostenibilità del modello outlet puro</li>
+    <li style="margin-bottom:8px">Implementare un sistema di OTB gestito centralmente per tutti i negozi</li>
+    <li style="margin-bottom:8px">Piano di differenziazione vs e-commerce per tutta la catena</li>
+  </ul>
+</div>
+
+<h2 class="sec">5. Raccomandazione sullo scenario di analisi</h2>
+<div class="verdetto">
+  <h3>Qual è lo scenario più adatto per questa catena?</h3>
+  <p><strong>Risposta breve: iniziare con A, migrare a B entro 6 mesi se il team cresce, tenere C come opzione di automazione.</strong></p>
+  <p>Con tre negozi e un team probabilmente piccolo, lo Scenario A (Power Query) offre il miglior rapporto tra velocità di implementazione e valore informativo. In meno di una giornata si ha un file aggiornabile ogni settimana con tutti i KPI critici. Questo è sufficiente per gestire le crisi descritte in questa relazione.</p>
+  <p>Lo Scenario B ha senso nel momento in cui il management vuole accedere ai dati in autonomia senza dipendere da chi mantiene il file Excel, oppure quando la catena cresce oltre i 5 negozi. Il costo di licenza è ammortizzabile dal tempo risparmiato in reporting manuale.</p>
+  <p>Lo Scenario C è la scelta giusta se l'obiettivo è automatizzare completamente il processo (incluso l'invio del report via email o la notifica delle anomalie) o integrare l'analisi KPI in un workflow più ampio (n8n, pipeline dati). Lo script è già funzionante e produce un output immediatamente leggibile.</p>
+  <p style="margin-top:10px;font-size:12px;opacity:.8">Nota metodologica: i dati su cui si basa questa relazione sono simulati e costruiti per evidenziare scenari di crisi realistici. Le soglie di allerta usate nell'analisi (margine 25%, rotazione 4x, LFL -5%) sono riferimenti standard del retail abbigliamento mid-market italiano, non valori universali.</p>
+</div>
+
+<div class="highlight" style="margin-top:24px">
+  <strong>Prossimi passi:</strong> scegliere lo scenario di analisi → impostare il monitoraggio settimanale → avviare le azioni urgenti entro 30 giorni → verificare i KPI critici (stock Negozio A, Fatt/Ora Negozio B, margine Negozio C) a fine luglio 2026 come primo checkpoint.
+</div>
+
+</main>
+<footer>
+  <p>Analisi KPI Abbigliamento · Relazione interna · Giugno 2026</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guida n8n — KPI Abbigliamento v1.1</title>
+<style>
+  :root{--blu:#1F3864;--acc:#E74C3C;--n8n:#FF6D5A;--ok:#27AE60;--warn:#E67E22;--bg:#F4F6F9;--card:#FFF;--txt:#222}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:14px;line-height:1.65}
+  header{background:linear-gradient(135deg,#1F3864,#E74C3C);color:#FFF;padding:28px 40px}
+  header h1{font-size:22px;margin-bottom:6px}
+  header p{font-size:13px;opacity:.85}
+  main{max-width:1050px;margin:0 auto;padding:30px 20px}
+  h2.sec{color:var(--blu);font-size:18px;margin:32px 0 14px;padding-bottom:6px;border-bottom:2px solid var(--n8n)}
+  h3.sub{color:#C0392B;font-size:15px;margin:20px 0 10px}
+  .card{background:var(--card);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.1);padding:20px 24px;margin-bottom:18px}
+  .intro-box{background:#FEF5E7;border-left:4px solid var(--n8n);padding:16px 20px;border-radius:4px;margin-bottom:28px}
+  .intro-box h2{color:var(--n8n);font-size:16px;margin-bottom:8px}
+  .node-flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:16px 0}
+  .node{background:var(--n8n);color:#FFF;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:bold;white-space:nowrap}
+  .node.alt{background:#2E4057}
+  .node.err{background:#C0392B}
+  .node.ok{background:#1E8449}
+  .arrow{color:#888;font-size:16px;font-weight:bold}
+  .node-detail{background:#FFF;border:1px solid #E5E5E5;border-radius:8px;margin-bottom:14px;overflow:hidden}
+  .node-detail-header{background:#2E4057;color:#FFF;padding:10px 16px;font-size:13px;font-weight:bold;display:flex;justify-content:space-between;align-items:center}
+  .node-detail-header .type{font-size:11px;opacity:.75;background:rgba(255,255,255,.15);padding:2px 8px;border-radius:10px}
+  .node-detail-body{padding:14px 16px;font-size:13px}
+  .node-detail-body ul{padding-left:16px;margin-top:6px}
+  .node-detail-body li{margin-bottom:4px}
+  code{background:#EEF;color:#C0392B;padding:1px 5px;border-radius:3px;font-size:12px;font-family:monospace}
+  pre{background:#1E1E1E;color:#D4D4D4;padding:14px 18px;border-radius:5px;font-size:12px;overflow-x:auto;margin:10px 0;line-height:1.55}
+  .warn-box{background:#FEF9E7;border-left:4px solid var(--warn);padding:12px 16px;border-radius:4px;font-size:13px;margin:12px 0}
+  .ok-box{background:#EAFAF1;border-left:4px solid var(--ok);padding:12px 16px;border-radius:4px;font-size:13px;margin:12px 0}
+  table{width:100%;border-collapse:collapse;font-size:12px;margin:12px 0}
+  th{background:var(--blu);color:#FFF;padding:8px 12px;text-align:left}
+  td{padding:7px 12px;border-bottom:1px solid #EEE;vertical-align:top}
+  tr:nth-child(even) td{background:#F8F9FA}
+  .col2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+  .scenario-label{display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:bold;margin-bottom:8px}
+  .sl-a{background:#D6EAF8;color:#1A5276}
+  .sl-b{background:#F5EEF8;color:#6C3483}
+  .sl-c{background:#D5F5E3;color:#1E8449}
+  footer{background:var(--blu);color:#BDC3C7;text-align:center;padding:16px;font-size:12px;margin-top:40px}
+  .toc{background:#FFF;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.08);padding:16px 24px;margin-bottom:28px}
+  .toc h3{color:var(--n8n);font-size:14px;margin-bottom:10px}
+  .toc ol{padding-left:20px}
+  .toc li{font-size:13px;margin-bottom:4px}
+  .toc a{color:var(--n8n);text-decoration:none}
+  .toc a:hover{text-decoration:underline}
+  @media(max-width:700px){.col2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Guida Workflow n8n — KPI Abbigliamento <span style="font-size:14px;opacity:.75;font-weight:normal">v1.1</span></h1>
+  <p>Automazione completa: acquisizione file → nome file datato → validazione → analisi anomalie → interventi Power Query → script Python → notifica email</p>
+</header>
+<main>
+
+<div class="intro-box">
+  <h2>Sintesi del workflow (v1.1)</h2>
+  <p>Questo workflow n8n automatizza il lunedì mattina: genera il nome file di output con la data corrente (<code>analisi_consolidata_YYYYMMDD.xlsx</code>), legge i 3 file xlsx dei negozi, li valida strutturalmente, e — se i file hanno problemi strutturali — genera istruzioni precise su cosa correggere in Power Query. Se tutto è OK, lancia lo script Python passando il nome file datato e invia il report via email.</p>
+  <p style="margin-top:8px"><strong>Novità v1.1:</strong> il nodo <strong>Genera Nome File Output</strong> (Code, posizione 3) costruisce il nome file con la data prima di qualsiasi altra operazione. Ogni lunedì produce un file separato — lo storico nella cartella <code>dati/</code> rimane sempre intatto. Lo script Python riceve il percorso tramite <code>--output</code> e stampa <code>OUTPUT_BASENAME=...</code> sullo stdout per permettere al nodo successivo di estrarlo in modo affidabile.</p>
+</div>
+
+<div class="toc">
+  <h3>Indice</h3>
+  <ol>
+    <li><a href="#architettura">Architettura del workflow</a></li>
+    <li><a href="#nodi">Descrizione dettagliata dei nodi</a></li>
+    <li><a href="#import">Come importare e configurare</a></li>
+    <li><a href="#pq-interventi">Interventi Power Query — cosa comunicare all'utente</a></li>
+    <li><a href="#scenario-n8n">Lo scenario più realizzabile in n8n</a></li>
+    <li><a href="#estensioni">Estensioni possibili</a></li>
+  </ol>
+</div>
+
+<h2 class="sec" id="architettura">1. Architettura del workflow</h2>
+<div class="card">
+  <p>Il flusso si divide in tre rami principali gestiti dai nodi IF. Il nodo <strong>Genera Nome File Output</strong> si trova al terzo posto e crea il nome file datato prima di qualsiasi altra operazione — in questo modo tutti i nodi successivi conoscono già il nome del file che verrà prodotto (utile anche nei messaggi di errore).</p>
+  <div class="node-flow">
+    <div class="node">Schedule Trigger</div><span class="arrow">→</span>
+    <div class="node alt">Set Variables</div><span class="arrow">→</span>
+    <div class="node" style="background:#6C3483">Genera Nome File Output</div><span class="arrow">→</span>
+    <div class="node">Check Files</div><span class="arrow">→</span>
+    <div class="node">IF: Files OK?</div>
+  </div>
+  <div class="node-flow" style="margin-left:40px">
+    <span class="arrow">✓</span>
+    <div class="node">Validate Structure</div><span class="arrow">→</span>
+    <div class="node">IF: Structure OK?</div>
+  </div>
+  <div class="node-flow" style="margin-left:80px">
+    <span class="arrow">✓</span>
+    <div class="node ok">Esegui Python</div><span class="arrow">→</span>
+    <div class="node ok">Parse Output</div><span class="arrow">→</span>
+    <div class="node ok">Componi Report</div><span class="arrow">→</span>
+    <div class="node ok">Email Report</div>
+  </div>
+  <div class="node-flow" style="margin-left:80px">
+    <span class="arrow">✗</span>
+    <div class="node err">Genera Istr. PQ</div><span class="arrow">→</span>
+    <div class="node err">Email Istruzioni PQ</div>
+  </div>
+  <div class="node-flow" style="margin-left:40px">
+    <span class="arrow">✗</span>
+    <div class="node err">Error File Mancante</div><span class="arrow">→</span>
+    <div class="node err">Email Errore</div>
+  </div>
+  <table style="margin-top:16px">
+    <tr><th>Ramo</th><th>Condizione</th><th>Azione</th></tr>
+    <tr><td>Principale (verde)</td><td>File presenti + struttura valida</td><td>Analisi Python → email report</td></tr>
+    <tr><td>Fallback struttura (arancio)</td><td>File presenti ma struttura errata</td><td>Genera istruzioni Power Query → email utente</td></tr>
+    <tr><td>Fallback file (rosso)</td><td>File mancanti</td><td>Email errore immediata</td></tr>
+  </table>
+</div>
+
+<h2 class="sec" id="nodi">2. Descrizione dettagliata dei nodi</h2>
+
+<div class="node-detail">
+  <div class="node-detail-header">
+    <span>1. Trigger Lunedì 07:00</span>
+    <span class="type">Schedule Trigger</span>
+  </div>
+  <div class="node-detail-body">
+    <p>Attiva il workflow ogni lunedì alle 07:00 tramite espressione cron <code>0 7 * * 1</code>. Per esecuzione manuale: disattivare il trigger e usare il pulsante "Esegui" in n8n.</p>
+    <div class="warn-box">Per test: cambiare l'espressione cron in <code>* * * * *</code> (ogni minuto) durante lo sviluppo, poi ripristinare prima di andare in produzione.</div>
+  </div>
+</div>
+
+<div class="node-detail">
+  <div class="node-detail-header">
+    <span>2. Set Variables</span>
+    <span class="type">Set Node</span>
+  </div>
+  <div class="node-detail-body">
+    <p>Centralizza tutte le variabili di configurazione: percorsi file, email destinatario, soglie KPI. Modificare solo questo nodo per adattare il workflow a un nuovo ambiente.</p>
+    <ul>
+      <li><code>DATA_DIR</code> — percorso assoluto alla cartella dati/</li>
+      <li><code>SCRIPT_PATH</code> — percorso assoluto ad analisi_kpi.py</li>
+      <li><code>EMAIL_RECIPIENT</code> — email del destinatario del report</li>
+      <li>Soglie KPI: <code>SOGLIA_LFL</code>, <code>SOGLIA_MARGINE</code>, <code>SOGLIA_ROT</code>, ecc.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="node-detail" style="border-color:#6C3483">
+  <div class="node-detail-header" style="background:#6C3483">
+    <span>3. Genera Nome File Output</span>
+    <span class="type">Code (JavaScript)</span>
+  </div>
+  <div class="node-detail-body">
+    <p><strong>Nodo aggiunto in v1.1.</strong> Genera il nome e il percorso completo del file di output con la data corrente nel formato <code>YYYYMMDD</code>, prima di qualsiasi altra operazione del workflow.</p>
+    <pre style="background:#1E1E1E;color:#D4D4D4;padding:12px 14px;border-radius:4px;font-size:11px;margin:10px 0">const now = new Date();
+const dateStamp = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
+// Produce: OUTPUT_DATE=20260106, OUTPUT_BASENAME=analisi_consolidata_20260106.xlsx
+// OUTPUT_PATH=/dati/analisi_consolidata_20260106.xlsx</pre>
+    <p>Le tre variabili prodotte (<code>OUTPUT_DATE</code>, <code>OUTPUT_BASENAME</code>, <code>OUTPUT_PATH</code>) vengono propagate a tutti i nodi successivi tramite il merge con <code>...$json</code>.</p>
+    <ul style="margin-top:8px">
+      <li>Il nodo <strong>Esegui Script Python</strong> usa <code>OUTPUT_PATH</code> come argomento <code>--output</code></li>
+      <li>Il nodo <strong>Email Errore File</strong> include <code>OUTPUT_BASENAME</code> nel soggetto — anche in caso di errore si sa quale file non è stato prodotto</li>
+      <li>Il nodo <strong>Componi Report Email</strong> usa <code>OUTPUT_DATE</code> per il soggetto dell'email</li>
+    </ul>
+    <div class="warn-box" style="background:#F5EEF8;border-left:4px solid #6C3483;padding:10px 14px;border-radius:3px;margin-top:10px;font-size:12px">
+      <strong>Perché prima della verifica file?</strong> Generare il nome prima del Check Files Exist permette di includere il nome del file atteso nei messaggi di errore — utile per capire subito quale file della settimana manca, senza dover dedurre la data dall'orario di esecuzione.
+    </div>
+  </div>
+</div>
+
+<div class="node-detail">
+  <div class="node-detail-header">
+    <span>4. Check Files Exist</span>
+    <span class="type">Execute Command</span>
+  </div>
+  <div class="node-detail-body">
+    <p>Esegue un comando bash per verificare l'esistenza dei 3 file xlsx. Usa <code>test -f</code> per ogni file e restituisce <code>OK</code> o <code>MISSING</code>.</p>
+    <pre>test -f /data/Negozio_A.xlsx && test -f /data/Negozio_B.xlsx && test -f /data/Negozio_C.xlsx && echo 'OK' || echo 'MISSING'</pre>
+    <div class="warn-box">Su Windows, sostituire con PowerShell: <code>if ((Test-Path ...) -and (Test-Path ...) -and (Test-Path ...)) { 'OK' } else { 'MISSING' }</code></div>
+  </div>
+</div>
+
+<div class="node-detail">
+  <div class="node-detail-header">
+    <span>5. Validate Structure</span>
+    <span class="type">Execute Command (Python inline)</span>
+  </div>
+  <div class="node-detail-body">
+    <p>Esegue un mini-script Python inline che apre ogni xlsx con openpyxl (read-only) e verifica: numero di colonne, numero di righe dati, assenza di errori di lettura. Restituisce JSON con lo stato di ciascun negozio.</p>
+    <pre>python3 -c "
+import openpyxl, json
+results = []
+for name, path in [('Negozio A', '/data/Negozio_A.xlsx'), ...]:
+    wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    ws = wb.active
+    header = [ws.cell(2, c).value for c in range(1, 19)]
+    results.append({'negozio': name, 'colonne': len([h for h in header if h]), ...})
+print(json.dumps(results))
+"</pre>
+  </div>
+</div>
+
+<div class="node-detail">
+  <div class="node-detail-header">
+    <span>6. Genera Istruzioni Power Query</span>
+    <span class="type">Code (JavaScript)</span>
+  </div>
+  <div class="node-detail-body">
+    <p>Se la struttura del file è non valida, questo nodo genera istruzioni precise e contestuali su cosa correggere. Non è un generico "file non valido": specifica la colonna mancante, la riga problematica, e l'azione in Power Query da fare.</p>
+    <ul>
+      <li>Colonne mancanti → istruzioni su quale colonna aggiungere e come</li>
+      <li>Righe insufficienti → istruzioni su come rimuovere filtri in Power Query</li>
+      <li>Tipi dati errati → istruzioni su come cambiare il tipo in Power Query Editor</li>
+    </ul>
+  </div>
+</div>
+
+<div class="node-detail">
+  <div class="node-detail-header">
+    <span>7. Esegui Script Python</span>
+    <span class="type">Execute Command</span>
+  </div>
+  <div class="node-detail-body">
+    <p>Lancia <code>analisi_kpi.py</code> passando il percorso datato generato dal nodo 3 tramite l'argomento <code>--output</code>. Il file viene creato con il nome della settimana corrente senza sovrascrivere i precedenti.</p>
+    <pre>python3 /percorso/script/analisi_kpi.py --output /dati/analisi_consolidata_20260106.xlsx 2>&1</pre>
+    <p>Lo script stampa sullo stdout due righe parsabili dal nodo successivo:</p>
+    <pre>OUTPUT_FILE=/dati/analisi_consolidata_20260106.xlsx
+OUTPUT_BASENAME=analisi_consolidata_20260106.xlsx</pre>
+    <p>Queste righe permettono al nodo <strong>Parse Script Output</strong> di estrarre il nome file effettivo con una semplice regex, indipendentemente dal resto dell'output.</p>
+  </div>
+</div>
+
+<div class="node-detail">
+  <div class="node-detail-header">
+    <span>8. Invia Report Email</span>
+    <span class="type">Email Send</span>
+  </div>
+  <div class="node-detail-body">
+    <p>Invia l'email HTML con il riepilogo dell'esecuzione, lo stato di ogni foglio, e le azioni suggerite. Richiede credenziali SMTP configurate in n8n.</p>
+    <div class="ok-box"><strong>Estensione:</strong> per allegare il file xlsx, aggiungere un nodo <strong>Read Binary File</strong> prima dell'email che legge <code>analisi_consolidata.xlsx</code> e lo passa come attachment.</div>
+  </div>
+</div>
+
+<h2 class="sec" id="import">3. Come importare e configurare</h2>
+<div class="card">
+  <div class="col2">
+    <div>
+      <h3 class="sub">Import del workflow</h3>
+      <ol style="font-size:13px;padding-left:16px">
+        <li style="margin-bottom:6px">Apri n8n → Workflows → Import from File</li>
+        <li style="margin-bottom:6px">Seleziona <code>kpi_abbigliamento.json</code></li>
+        <li style="margin-bottom:6px">Il workflow appare come bozza (non attivo)</li>
+        <li style="margin-bottom:6px">Apri il nodo <strong>Set Variables</strong> e configura i percorsi</li>
+        <li style="margin-bottom:6px">Configura le credenziali SMTP per i nodi email</li>
+        <li style="margin-bottom:6px">Esegui manualmente per testare</li>
+        <li>Attiva il workflow quando tutto funziona</li>
+      </ol>
+    </div>
+    <div>
+      <h3 class="sub">Prerequisiti ambiente</h3>
+      <ul style="font-size:13px;padding-left:16px">
+        <li style="margin-bottom:6px">n8n v1.0+ installato</li>
+        <li style="margin-bottom:6px">Python 3.9+ nello stesso server o container</li>
+        <li style="margin-bottom:6px">Librerie Python: <code>pip install pandas openpyxl</code></li>
+        <li style="margin-bottom:6px">Variabile d'ambiente n8n: <code>EXECUTIONS_PROCESS=main</code> o <code>NODE_FUNCTION_ALLOW_EXTERNAL=*</code></li>
+        <li style="margin-bottom:6px">Accesso in lettura/scrittura alla cartella dati/</li>
+        <li>SMTP configurato nelle credenziali n8n</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<h2 class="sec" id="pq-interventi">4. Interventi Power Query — cosa comunicare all'utente</h2>
+<div class="card">
+  <p>Quando la validazione rileva problemi strutturali, il workflow non può procedere automaticamente. Deve comunicare all'utente cosa correggere manualmente in Power Query prima della prossima esecuzione.</p>
+  <table>
+    <tr><th>Problema rilevato</th><th>Istruzione per l'utente</th><th>Dove in Power Query</th></tr>
+    <tr>
+      <td>Colonne insufficienti (&lt;17)</td>
+      <td>Verificare che l'export del gestionale includa tutte le colonne: Mese, Fatturato, Fatturato PY, N. Scontrini, N. Ingressi, UPT, Sconto %, Margine %, Stock, Ore, Resi %, Note</td>
+      <td>Home → Gestisci colonne → Scegli colonne</td>
+    </tr>
+    <tr>
+      <td>Righe dati ≠ 12</td>
+      <td>Rimuovere i filtri attivi sulla colonna Mese. Verificare che il file copra tutti e 12 i mesi dell'anno</td>
+      <td>Dropdown filtro colonna Mese → Rimuovi filtri</td>
+    </tr>
+    <tr>
+      <td>Tipi dato errati</td>
+      <td>Selezionare tutte le colonne numeriche → Trasforma → Tipo di dati → Numero decimale. La colonna Mese deve essere Testo</td>
+      <td>Home → Rilevamento tipo automatico → disabilitare, poi impostare manualmente</td>
+    </tr>
+    <tr>
+      <td>Intestazione in riga sbagliata</td>
+      <td>La prima riga (riga 1) del foglio Excel è il titolo del file, non l'intestazione. In Power Query: Home → Usa prima riga come intestazione → poi eliminare la riga del titolo</td>
+      <td>Home → Usa la prima riga come intestazione</td>
+    </tr>
+    <tr>
+      <td>Righe totale incluse</td>
+      <td>Filtrare la colonna Mese per escludere il valore "TOTALE / MEDIA" che appare in riga 15</td>
+      <td>Filtro colonna Mese → deseleziona "TOTALE / MEDIA"</td>
+    </tr>
+    <tr>
+      <td>File corrotto / non leggibile</td>
+      <td>Chiudere il file in Excel, salvarlo di nuovo, verificare che non sia aperto da altri utenti in rete</td>
+      <td>— (operazione fuori Power Query)</td>
+    </tr>
+  </table>
+  <div class="warn-box"><strong>Limitazione n8n:</strong> n8n non può modificare autonomamente il contenuto dei file xlsx sorgente. Può solo leggere, validare, e comunicare i problemi. La correzione in Power Query o nel gestionale è sempre un'azione umana.</div>
+</div>
+
+<h2 class="sec" id="scenario-n8n">5. Lo scenario più realizzabile in n8n</h2>
+<div class="card">
+  <div class="col2">
+    <div>
+      <span class="scenario-label sl-a">Scenario A — Power Query</span>
+      <p style="font-size:13px">n8n può monitorare se i file xlsx sorgente sono stati aggiornati (nodo Watch File o confronto timestamp) e inviare una notifica all'utente. Non può aggiornare le query Power Query automaticamente — quello rimane un'azione manuale in Excel. <strong>Uso n8n: monitoraggio + notifica.</strong></p>
+    </div>
+    <div>
+      <span class="scenario-label sl-b">Scenario B — Power BI</span>
+      <p style="font-size:13px">n8n può triggerare il refresh del dataset Power BI tramite le API REST di Power BI Service (nodo HTTP Request + Bearer Token). Questo è il caso d'uso più potente per Power BI + n8n. <strong>Uso n8n: orchestrazione del refresh pianificato.</strong></p>
+    </div>
+  </div>
+  <div style="margin-top:16px">
+    <span class="scenario-label sl-c">Scenario C — Python (consigliato)</span>
+    <p style="font-size:13px;margin-bottom:10px">Questo è lo scenario più diretto da implementare in n8n: il nodo <strong>Execute Command</strong> lancia lo script Python, cattura l'output e può inviare il file di risultato via email. Non richiede nodi specializzati o API esterne. Tutto funziona con le funzionalità standard di n8n self-hosted.</p>
+    <p style="font-size:13px">Il workflow <code>kpi_abbigliamento.json</code> implementa esattamente questo scenario.</p>
+  </div>
+  <div class="ok-box" style="margin-top:12px"><strong>Perché lo Scenario C è il più realizzabile:</strong> Python + Execute Command non dipende da licenze, credenziali OAuth, o connettori specifici. Se n8n può eseguire comandi bash e ha Python installato, il workflow funziona. Gli Scenari A e B richiedono rispettivamente accesso a file system condivisi (A) o credenziali API Power BI (B).</div>
+</div>
+
+<h2 class="sec" id="estensioni">6. Estensioni possibili</h2>
+<div class="card">
+  <table>
+    <tr><th>Estensione</th><th>Nodi aggiuntivi</th><th>Difficoltà</th></tr>
+    <tr><td>Allega xlsx al report email</td><td>Read Binary File → Email con attachment</td><td>Bassa</td></tr>
+    <tr><td>Salva storico su Google Drive</td><td>Google Drive node → Upload file con data nel nome</td><td>Bassa</td></tr>
+    <tr><td>Notifica Slack con riepilogo anomalie</td><td>Slack node → Invia messaggio al canale #analytics</td><td>Bassa</td></tr>
+    <tr><td>Trigger Power BI refresh (Scenario B)</td><td>HTTP Request → POST API Power BI Service</td><td>Media</td></tr>
+    <tr><td>Dashboard n8n con storico esecuzioni</td><td>Write to database (SQLite/Postgres) + query storico</td><td>Media</td></tr>
+    <tr><td>Alert immediato su KPI critico</td><td>Aggiungere nodo IF post-Python che legge output → Email urgente separata</td><td>Media</td></tr>
+    <tr><td>Integrazione gestionale via API</td><td>HTTP Request → API gestionale → trasforma → salva xlsx</td><td>Alta</td></tr>
+  </table>
+</div>
+
+</main>
+<footer>
+  <p>Analisi KPI Abbigliamento · Guida Workflow n8n · 2025</p>
+</footer>
+</body>
+</html>

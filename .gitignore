@@ -1,0 +1,66 @@
+# === VIRTUAL ENVIRONMENT ===
+.venv/
+venv/
+env/
+ENV/
+.env
+
+# === PYTHON ===
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+pip-log.txt
+
+# === OUTPUT GENERATI (non versionare i consolidati) ===
+# I file sorgente dei negozi sono versionati (dati di simulazione)
+# I file consolidati vengono rigenerati ad ogni esecuzione
+dati/analisi_consolidata_*.xlsx
+dati/*_TEST_*.xlsx
+
+# === EDITOR / OS ===
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# === JUPYTER ===
+.ipynb_checkpoints/
+*.ipynb
+
+# === LOG E TEMPORANEI ===
+*.log
+*.tmp
+*.temp
+/tmp/
+logs/
+
+# === LOCK FILE LIBREOFFICE ===
+.~lock.*.xlsx#
+.~lock.*.ods#
+
+# === SECRETS / ENV ===
+.env
+.env.local
+.env.*.local
+secrets.json
+
+# === CACHE ===
+.cache/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/

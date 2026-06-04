@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scenario A — Power Query | Analisi KPI Abbigliamento</title>
+<style>
+  :root{--blu:#1F3864;--blu2:#2E4057;--acc:#2980B9;--ok:#27AE60;--warn:#E67E22;--crit:#C0392B;--bg:#F4F6F9;--card:#FFF;--txt:#222}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:14px;line-height:1.6}
+  header{background:var(--blu);color:#FFF;padding:28px 40px}
+  header h1{font-size:22px;margin-bottom:6px}
+  header p{font-size:13px;opacity:.85}
+  .badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:bold;margin-left:10px}
+  .badge-a{background:#2980B9;color:#FFF}
+  nav{background:var(--blu2);padding:10px 40px;display:flex;gap:8px;flex-wrap:wrap}
+  nav a{color:#BDC3C7;text-decoration:none;font-size:12px;padding:4px 10px;border-radius:4px}
+  nav a:hover{background:rgba(255,255,255,.1);color:#FFF}
+  main{max-width:1100px;margin:0 auto;padding:30px 20px}
+  .intro-box{background:#E8F4FD;border-left:4px solid var(--acc);padding:16px 20px;border-radius:4px;margin-bottom:28px}
+  .intro-box h2{color:var(--acc);font-size:16px;margin-bottom:8px}
+  h2.section{color:var(--blu);font-size:18px;margin:32px 0 14px;padding-bottom:6px;border-bottom:2px solid var(--blu)}
+  h3.sub{color:var(--blu2);font-size:15px;margin:20px 0 10px}
+  .card{background:var(--card);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.1);padding:20px 24px;margin-bottom:18px}
+  .step{display:flex;gap:16px;margin-bottom:20px;align-items:flex-start}
+  .step-num{min-width:36px;height:36px;background:var(--blu);color:#FFF;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:15px;flex-shrink:0}
+  .step-body h4{color:var(--blu2);font-size:14px;margin-bottom:6px;font-weight:bold}
+  .step-body p,.step-body li{font-size:13px;line-height:1.6}
+  .step-body ul{padding-left:18px;margin-top:6px}
+  code{background:#EEF;color:#C0392B;padding:1px 5px;border-radius:3px;font-size:12px;font-family:monospace}
+  pre{background:#1E1E1E;color:#D4D4D4;padding:14px 18px;border-radius:5px;font-size:12px;overflow-x:auto;margin:10px 0;line-height:1.5}
+  .warn-box{background:#FEF9E7;border-left:4px solid var(--warn);padding:12px 16px;border-radius:4px;font-size:13px;margin:12px 0}
+  .ok-box{background:#EAFAF1;border-left:4px solid var(--ok);padding:12px 16px;border-radius:4px;font-size:13px;margin:12px 0}
+  .crit-box{background:#FDEDEC;border-left:4px solid var(--crit);padding:12px 16px;border-radius:4px;font-size:13px;margin:12px 0}
+  table{width:100%;border-collapse:collapse;font-size:12px;margin:12px 0}
+  th{background:var(--blu);color:#FFF;padding:8px 12px;text-align:left}
+  td{padding:7px 12px;border-bottom:1px solid #EEE}
+  tr:nth-child(even) td{background:#F8F9FA}
+  .tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:bold;margin:2px}
+  .tag-in{background:#D6EAF8;color:#1A5276}
+  .tag-out{background:#D5F5E3;color:#1E8449}
+  .tag-warn{background:#FDEBD0;color:#884400}
+  footer{background:var(--blu);color:#BDC3C7;text-align:center;padding:16px;font-size:12px;margin-top:40px}
+  .toc{background:#FFF;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.08);padding:16px 24px;margin-bottom:28px}
+  .toc h3{color:var(--blu);font-size:14px;margin-bottom:10px}
+  .toc ol{padding-left:20px}
+  .toc li{font-size:13px;margin-bottom:4px}
+  .toc a{color:var(--acc);text-decoration:none}
+  .toc a:hover{text-decoration:underline}
+  .col2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+  @media(max-width:700px){.col2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Scenario A — Power Query &amp; Excel <span class="badge badge-a">SCENARIO A</span></h1>
+  <p>Analisi KPI Abbigliamento · Consolidamento automatico dei 3 punti vendita con Power Query</p>
+</header>
+<nav>
+  <a href="scenario_A_power_query.html">▶ Scenario A</a>
+  <a href="scenario_B_power_bi.html">Scenario B</a>
+  <a href="scenario_C_python.html">Scenario C</a>
+</nav>
+<main>
+
+<div class="intro-box">
+  <h2>Sintesi</h2>
+  <p>Power Query integrato in Excel importa, pulisce e consolida in automatico i dati dei 3 negozi (file xlsx). Il lunedì mattina: apri il file master, clicca <strong>Aggiorna tutto</strong>, leggi il riepilogo in 15 minuti. Nessun copia-incolla. Nessuna riformattazione manuale.</p>
+  <p style="margin-top:8px"><strong>Prerequisiti:</strong> Excel 365 o Excel 2016+ (Power Query è incluso). Accesso alla cartella condivisa con i 3 file xlsx.</p>
+</div>
+
+<div class="toc">
+  <h3>Indice</h3>
+  <ol>
+    <li><a href="#struttura">Struttura dei file di input</a></li>
+    <li><a href="#connessione">Connessione ai 3 file xlsx</a></li>
+    <li><a href="#trasformazione">Trasformazione e pulizia dati</a></li>
+    <li><a href="#merge">Unione delle 3 query</a></li>
+    <li><a href="#kpi">Aggiunta colonne KPI calcolate</a></li>
+    <li><a href="#dashboard">Dashboard Excel con tabelle pivot e grafici</a></li>
+    <li><a href="#aggiornamento">Aggiornamento automatico</a></li>
+    <li><a href="#anomalie">Rilevamento anomalie con formattazione condizionale</a></li>
+    <li><a href="#pro-contro">Pro e contro dello Scenario A</a></li>
+  </ol>
+</div>
+
+<h2 class="section" id="struttura">1. Struttura dei file di input</h2>
+<div class="card">
+  <p>I tre file xlsx si trovano nella cartella <code>dati/</code> e hanno la stessa struttura: 18 colonne, 12 righe mensili (righe 3–14), intestazione in riga 2.</p>
+  <table>
+    <tr><th>File</th><th>Negozio</th><th>Crisi specifica</th></tr>
+    <tr><td><code>Negozio_A_Centro.xlsx</code></td><td>Centro Milano</td><td>Eccesso stock da aprile</td></tr>
+    <tr><td><code>Negozio_B_Periferia.xlsx</code></td><td>Periferia (C.C.)</td><td>Turnover personale da giugno</td></tr>
+    <tr><td><code>Negozio_C_Outlet.xlsx</code></td><td>Outlet</td><td>Margine cronico 12–19%</td></tr>
+  </table>
+  <div class="warn-box">Tutti e tre devono essere nella stessa cartella accessibile da Power Query. Se la cartella è su SharePoint o OneDrive, copia il percorso URL dalla barra di Explorer.</div>
+</div>
+
+<h2 class="section" id="connessione">2. Connessione ai 3 file xlsx</h2>
+<div class="card">
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-body">
+      <h4>Apri un nuovo file Excel e vai in: Dati → Recupera dati → Da file → Da cartella di lavoro Excel</h4>
+      <p>Seleziona <code>Negozio_A_Centro.xlsx</code>. Nella finestra di anteprima apparirà il foglio <code>KPI_Mensili</code>. Clicca <strong>Trasforma dati</strong> (non "Carica") per aprire Power Query Editor.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-body">
+      <h4>Rinomina la query in "Negozio_A"</h4>
+      <p>Nel pannello Query (sinistra), doppio click sul nome → digita <code>Negozio_A</code>.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-body">
+      <h4>Ripeti per gli altri due file</h4>
+      <p>Home → Nuova origine → Da file → Da cartella di lavoro Excel. Importa <code>Negozio_B_Periferia.xlsx</code> come <code>Negozio_B</code> e <code>Negozio_C_Outlet.xlsx</code> come <code>Negozio_C</code>.</p>
+    </div>
+  </div>
+  <div class="ok-box">Consiglio: se lavori spesso con questi file, crea una connessione alla <strong>cartella</strong> intera (Dati → Da cartella) invece che ai singoli file. Power Query importa tutti i file xlsx presenti e li combina automaticamente — utile se aggiungi nuovi negozi.</div>
+</div>
+
+<h2 class="section" id="trasformazione">3. Trasformazione e pulizia dati</h2>
+<div class="card">
+  <p>Per ciascuna delle 3 query, applica questi passaggi in Power Query Editor:</p>
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-body">
+      <h4>Rimuovi le righe inutili</h4>
+      <p>Riga 1 è il titolo del file. Vai su: Home → Rimuovi righe → Rimuovi righe superiori → 1. Poi usa la prima riga come intestazione: Home → Usa la prima riga come intestazione.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-body">
+      <h4>Rimuovi le righe non necessarie</h4>
+      <p>Seleziona la colonna <code>Mese</code>. Filtra: Filtro ↓ → Deseleziona "TOTALE / MEDIA" e qualsiasi valore null. Mantieni solo i 12 mesi.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-body">
+      <h4>Verifica i tipi di dato</h4>
+      <p>Seleziona tutte le colonne numeriche → Trasforma → Tipo di dati → Numero decimale. La colonna Mese deve essere testo. Le percentuali devono essere numeri (es. 0.12, non "12%").</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">4</div>
+    <div class="step-body">
+      <h4>Aggiungi colonna "Negozio"</h4>
+      <p>Aggiungi colonna → Colonna personalizzata → Formula:</p>
+      <pre>= "Negozio A - Centro"</pre>
+      <p>Ripeti per le altre due query con il nome corretto. Questa colonna è il discriminante nel merge.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">5</div>
+    <div class="step-body">
+      <h4>Aggiungi colonna "Mese_num"</h4>
+      <p>Serve per l'ordinamento corretto. Aggiungi colonna personalizzata:</p>
+      <pre>= List.PositionOf({"Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno",
+  "Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"},
+  [Mese]) + 1</pre>
+    </div>
+  </div>
+</div>
+
+<h2 class="section" id="merge">4. Unione delle 3 query</h2>
+<div class="card">
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-body">
+      <h4>Crea una query di Accodamento</h4>
+      <p>In Power Query Editor: Home → Accodamento query → Accodamento come nuovo oggetto. Seleziona "Tre o più tabelle". Aggiungi <code>Negozio_A</code>, <code>Negozio_B</code>, <code>Negozio_C</code>. Clicca OK.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-body">
+      <h4>Rinomina la query unificata "KPI_Consolidati"</h4>
+      <p>Ordina per <code>Mese_num</code> (crescente) poi per <code>Negozio</code>. Questo garantisce che le tabelle pivot e i grafici leggano i mesi in ordine corretto.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-body">
+      <h4>Carica la query nel foglio Excel</h4>
+      <p>Home → Chiudi e carica in... → Tabella → Foglio di lavoro "Dati_Consolidati". Le query dei singoli negozi: carica solo come Connessione (non come tabella) per non appesantire il file.</p>
+    </div>
+  </div>
+</div>
+
+<h2 class="section" id="kpi">5. Aggiunta colonne KPI calcolate</h2>
+<div class="card">
+  <p>Questi KPI sono già presenti nei file sorgente come formule Excel, ma averli anche nella query consolidata permette di usarli direttamente nelle pivot senza calcoli aggiuntivi.</p>
+  <table>
+    <tr><th>KPI</th><th>Formula Power Query</th><th>Formato</th></tr>
+    <tr><td>LFL %</td><td><code>([Fatturato (EUR)] - [Fatturato PY (EUR)]) / [Fatturato PY (EUR)]</code></td><td>%</td></tr>
+    <tr><td>Tasso Conversione</td><td><code>[N. Scontrini] / [N. Ingressi]</code></td><td>%</td></tr>
+    <tr><td>Scontrino Medio</td><td><code>[Fatturato (EUR)] / [N. Scontrini]</code></td><td>EUR</td></tr>
+    <tr><td>Prezzo Med. Unit.</td><td><code>[Scontrino Medio] / [UPT]</code></td><td>EUR</td></tr>
+    <tr><td>Rotazione Stock</td><td><code>[Fatturato (EUR)] * 12 / [Stock Fine Periodo]</code></td><td>x</td></tr>
+    <tr><td>Fatt/Ora</td><td><code>[Fatturato (EUR)] / [Ore Lavorate]</code></td><td>EUR/h</td></tr>
+    <tr><td>Semaforo LFL</td><td><code>if [LFL %] >= 0 then "OK" else if [LFL %] >= -0.05 then "ATTENZIONE" else "CRITICO"</code></td><td>testo</td></tr>
+  </table>
+  <div class="warn-box">Le colonne calcolate in Power Query si aggiornano automaticamente ad ogni refresh. Non usare formule Excel nella tabella di output — perdono il collegamento al refresh.</div>
+</div>
+
+<h2 class="section" id="dashboard">6. Dashboard Excel</h2>
+<div class="card">
+  <p>Una volta caricata la query <code>KPI_Consolidati</code> come tabella, costruisci la dashboard sul foglio separato "Dashboard".</p>
+  <h3 class="sub">Tabelle Pivot consigliate</h3>
+  <div class="col2">
+    <div>
+      <strong>Pivot 1 — Fatturato per negozio e mese</strong>
+      <ul style="margin-top:6px;font-size:13px;padding-left:16px">
+        <li>Righe: Mese_num (ordinato)</li>
+        <li>Colonne: Negozio</li>
+        <li>Valori: Fatturato (somma)</li>
+        <li>Formato: #.##0 EUR</li>
+      </ul>
+    </div>
+    <div>
+      <strong>Pivot 2 — KPI medi per negozio</strong>
+      <ul style="margin-top:6px;font-size:13px;padding-left:16px">
+        <li>Righe: Negozio</li>
+        <li>Valori: LFL% (media), Margine% (media), Conv.% (media)</li>
+        <li>Aggiunge subito una visione benchmark</li>
+      </ul>
+    </div>
+    <div>
+      <strong>Pivot 3 — Anomalie mensili</strong>
+      <ul style="margin-top:6px;font-size:13px;padding-left:16px">
+        <li>Filtra su Semaforo LFL = "CRITICO"</li>
+        <li>Mostra i mesi e i negozi in stato critico</li>
+        <li>Aggiungere Margine% e Rotazione</li>
+      </ul>
+    </div>
+    <div>
+      <strong>Pivot 4 — Confronto Fatt/Ora</strong>
+      <ul style="margin-top:6px;font-size:13px;padding-left:16px">
+        <li>Rileva il Negozio B (crisi personale)</li>
+        <li>Righe: Mese, Colonne: Negozio</li>
+        <li>Valori: Fatt/Ora (media)</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="sub">Grafici consigliati</h3>
+  <ul style="font-size:13px;padding-left:18px">
+    <li><strong>Grafico a barre raggruppate:</strong> Fatturato mensile per negozio — mostra stagionalità e divari tra store</li>
+    <li><strong>Grafico a linee:</strong> LFL% mensile per negozio — evidenzia il punto di inversione da luglio</li>
+    <li><strong>Grafico a colonne 100%:</strong> composizione margine vs sconto per negozio — ideale per il Negozio C</li>
+    <li><strong>Grafico scatter:</strong> Ingressi vs Scontrini — rivela la conversion rate visivamente</li>
+  </ul>
+</div>
+
+<h2 class="section" id="aggiornamento">7. Aggiornamento automatico</h2>
+<div class="card">
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-body">
+      <h4>Aggiornamento manuale</h4>
+      <p>Ogni lunedì mattina: Dati → Aggiorna tutto (o Ctrl+Alt+F5). Power Query rilegge i 3 file xlsx dalla posizione originale e aggiorna tutto in cascata: tabella → pivot → grafici.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-body">
+      <h4>Aggiornamento automatico all'apertura del file</h4>
+      <p>Dati → Query e connessioni → click destro su KPI_Consolidati → Proprietà → spunta <strong>"Aggiorna dati all'apertura del file"</strong>. Ogni volta che apri il file, i dati si aggiornano.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-body">
+      <h4>Aggiornamento pianificato (solo con Excel su SharePoint/Teams)</h4>
+      <p>Se il file è salvato su SharePoint, è possibile pianificare un refresh automatico tramite Power Automate. Flow: trigger orario → aggiorna il file → invia email con il riepilogo.</p>
+    </div>
+  </div>
+</div>
+
+<h2 class="section" id="anomalie">8. Rilevamento anomalie con formattazione condizionale</h2>
+<div class="card">
+  <p>Applica la formattazione condizionale sulla tabella pivot o sulla tabella dati caricata:</p>
+  <table>
+    <tr><th>KPI</th><th>Condizione</th><th>Colore</th><th>Significato</th></tr>
+    <tr><td>LFL %</td><td>&lt; -5%</td><td>Rosso</td><td>Calo significativo vs PY</td></tr>
+    <tr><td>LFL %</td><td>0% – -5%</td><td>Arancio</td><td>Attenzione</td></tr>
+    <tr><td>Margine %</td><td>&lt; 25%</td><td>Arancio</td><td>Margine sotto standard</td></tr>
+    <tr><td>Margine %</td><td>&lt; 15%</td><td>Rosso</td><td>Margine critico (Negozio C)</td></tr>
+    <tr><td>Rotazione Stock</td><td>&lt; 4x</td><td>Arancio</td><td>Stock lento (Negozio A)</td></tr>
+    <tr><td>Sconto %</td><td>&gt; 30%</td><td>Rosso</td><td>Sconti eccessivi</td></tr>
+    <tr><td>Fatt/Ora</td><td>&lt; 100 EUR</td><td>Giallo</td><td>Produttività bassa (Negozio B)</td></tr>
+    <tr><td>Conv. Rate</td><td>&lt; 15%</td><td>Arancio</td><td>Traffico non convertito</td></tr>
+  </table>
+  <div class="ok-box">Tecnica avanzata: usa le regole "Scala colori" (verde → giallo → rosso) su intere colonne per una lettura immediata dei trend senza dover leggere ogni cella.</div>
+</div>
+
+<h2 class="section" id="pro-contro">9. Pro e contro dello Scenario A</h2>
+<div class="card">
+  <div class="col2">
+    <div>
+      <strong style="color:var(--ok)">✔ Pro</strong>
+      <ul style="margin-top:8px;font-size:13px;padding-left:18px">
+        <li>Nessun costo aggiuntivo (incluso in Microsoft 365)</li>
+        <li>Curva di apprendimento bassa per chi già usa Excel</li>
+        <li>File autocontenuto: tutto in un unico xlsx</li>
+        <li>Formattazione condizionale nativa e flessibile</li>
+        <li>Aggiornamento in un click o automatico all'apertura</li>
+        <li>Compatibile con SharePoint e OneDrive</li>
+      </ul>
+    </div>
+    <div>
+      <strong style="color:var(--crit)">✗ Contro</strong>
+      <ul style="margin-top:8px;font-size:13px;padding-left:18px">
+        <li>Scala male oltre 10–15 negozi</li>
+        <li>Non ha un motore DAX: misure complesse diventano scomode</li>
+        <li>Non è una vera dashboard condivisibile via URL</li>
+        <li>Se i file sorgente cambiano struttura, le query si rompono</li>
+        <li>Non supporta aggiornamento automatico schedulato senza VBA o Power Automate</li>
+        <li>Collaborazione multipla su Excel difficile (conflitti)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="warn-box" style="margin-top:16px"><strong>Quando usare lo Scenario A:</strong> catena di 2–5 negozi, team che vive già su Excel, necessità di mettere in piedi l'analisi in meno di una settimana senza dipendenze IT.</div>
+</div>
+
+</main>
+<footer>
+  <p>Analisi KPI Abbigliamento · Scenario A — Power Query · 2025</p>
+</footer>
+</body>
+</html>

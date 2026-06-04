@@ -1,0 +1,3 @@
+# Questo file mantiene la cartella dati/ nel repository git.
+# I file .xlsx sorgente (Negozio_*.xlsx) sono versionati perché contengono dati di simulazione.
+# I file analisi_consolidata_*.xlsx NON sono versionati (vedi .gitignore) — vengono rigenerati.

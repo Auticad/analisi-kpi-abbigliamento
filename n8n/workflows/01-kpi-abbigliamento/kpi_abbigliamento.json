@@ -1,0 +1,253 @@
+{
+  "name": "KPI Abbigliamento — Analisi Automatizzata",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "cronExpression", "expression": "0 7 * * 1" }]
+        }
+      },
+      "id": "node_001",
+      "name": "Trigger Lunedì 07:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [260, 300],
+      "notes": "Esegue ogni lunedì alle 07:00. Per test manuale usa il pulsante Esegui."
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "v01", "name": "DATA_DIR",         "value": "/percorso/Analisi_KPI_abbigliamento/dati",            "type": "string" },
+            { "id": "v02", "name": "SCRIPT_PATH",      "value": "/percorso/Analisi_KPI_abbigliamento/script/analisi_kpi.py", "type": "string" },
+            { "id": "v03", "name": "EMAIL_RECIPIENT",  "value": "analytics@azienda.it",                               "type": "string" },
+            { "id": "v04", "name": "FILE_A",           "value": "Negozio_A_Centro.xlsx",                              "type": "string" },
+            { "id": "v05", "name": "FILE_B",           "value": "Negozio_B_Periferia.xlsx",                           "type": "string" },
+            { "id": "v06", "name": "FILE_C",           "value": "Negozio_C_Outlet.xlsx",                              "type": "string" },
+            { "id": "v07", "name": "SOGLIA_LFL",       "value": -0.05,  "type": "number" },
+            { "id": "v08", "name": "SOGLIA_MARGINE",   "value": 0.25,   "type": "number" },
+            { "id": "v09", "name": "SOGLIA_ROT",       "value": 4.0,    "type": "number" },
+            { "id": "v10", "name": "SOGLIA_SCONTO",    "value": 0.30,   "type": "number" },
+            { "id": "v11", "name": "SOGLIA_FATT_ORA",  "value": 100,    "type": "number" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node_002",
+      "name": "Set Variables",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [480, 300],
+      "notes": "CONFIGURARE: DATA_DIR e SCRIPT_PATH devono essere percorsi assoluti nel server dove gira n8n."
+    },
+    {
+      "parameters": {
+        "jsCode": "// Genera il nome file di output con la data corrente\n// Formato: analisi_consolidata_YYYYMMDD.xlsx\n// Ogni esecuzione crea un file nuovo — nessuna sovrascrittura\n\nconst now = new Date();\nconst y = now.getFullYear();\nconst m = String(now.getMonth() + 1).padStart(2, '0');\nconst d = String(now.getDate()).padStart(2, '0');\nconst dateStamp = `${y}${m}${d}`;\n\nconst dataDir = $json.DATA_DIR;\nconst outputBasename = `analisi_consolidata_${dateStamp}.xlsx`;\nconst outputPath = `${dataDir}/${outputBasename}`;\n\nreturn [{\n  json: {\n    ...$json,\n    OUTPUT_DATE:     dateStamp,\n    OUTPUT_BASENAME: outputBasename,\n    OUTPUT_PATH:     outputPath\n  }\n}];"
+      },
+      "id": "node_003",
+      "name": "Genera Nome File Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 300],
+      "notes": "Crea il nome file con la data corrente (YYYYMMDD). Ogni lunedì produce un file separato — lo storico rimane intatto nella cartella dati/."
+    },
+    {
+      "parameters": {
+        "command": "=test -f {{ $json.DATA_DIR }}/{{ $json.FILE_A }} && test -f {{ $json.DATA_DIR }}/{{ $json.FILE_B }} && test -f {{ $json.DATA_DIR }}/{{ $json.FILE_C }} && echo 'OK' || echo 'MISSING'"
+      },
+      "id": "node_004",
+      "name": "Check Files Exist",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [920, 300],
+      "notes": "Verifica presenza dei 3 file xlsx nella cartella dati/. Se uno manca, blocca il flusso e notifica."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+          "conditions": [{ "id": "c01", "leftValue": "={{ $json.stdout.trim() }}", "rightValue": "OK", "operator": { "type": "string", "operation": "equals" } }],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node_005",
+      "name": "Files OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1140, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const vars = $('Set Variables').first().json;\nreturn [{ json: {\n  error: 'FILE_MISSING',\n  message: 'Uno o piu file xlsx non trovati in ' + vars.DATA_DIR + '. Verificare: ' + vars.FILE_A + ', ' + vars.FILE_B + ', ' + vars.FILE_C,\n  output_atteso: $('Genera Nome File Output').first().json.OUTPUT_BASENAME,\n  timestamp: new Date().toISOString()\n}}];"
+      },
+      "id": "node_006",
+      "name": "Error — File Mancante",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1140, 480]
+    },
+    {
+      "parameters": {
+        "fromEmail": "n8n@azienda.it",
+        "toEmail": "={{ $('Set Variables').first().json.EMAIL_RECIPIENT }}",
+        "subject": "[KPI Abbigliamento] ERRORE: File mancanti — {{ $json.output_atteso }} non generato",
+        "emailType": "html",
+        "message": "=<h2 style='color:#C0392B'>Errore Workflow KPI</h2><p>{{ $json.message }}</p><p><strong>File atteso (non generato):</strong> {{ $json.output_atteso }}</p><p><strong>Timestamp:</strong> {{ $json.timestamp }}</p>",
+        "options": {}
+      },
+      "id": "node_007",
+      "name": "Email Errore File",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [1360, 480]
+    },
+    {
+      "parameters": {
+        "command": "=python3 -c \"\nimport openpyxl, json, sys\nresults = []\nfiles = [\n  ('Negozio A', '{{ $('Set Variables').first().json.DATA_DIR }}/{{ $('Set Variables').first().json.FILE_A }}'),\n  ('Negozio B', '{{ $('Set Variables').first().json.DATA_DIR }}/{{ $('Set Variables').first().json.FILE_B }}'),\n  ('Negozio C', '{{ $('Set Variables').first().json.DATA_DIR }}/{{ $('Set Variables').first().json.FILE_C }}')\n]\nfor name, path in files:\n  try:\n    wb = openpyxl.load_workbook(path, read_only=True, data_only=True)\n    ws = wb.active\n    header = [ws.cell(2, c).value for c in range(1, 19)]\n    rows = sum(1 for r in ws.iter_rows(min_row=3, max_row=15) if r[0].value and str(r[0].value).strip() not in ('TOTALE / MEDIA','None'))\n    results.append({'negozio': name, 'status': 'OK', 'colonne': len([h for h in header if h]), 'righe_dati': rows})\n    wb.close()\n  except Exception as e:\n    results.append({'negozio': name, 'status': 'ERROR', 'errore': str(e)})\nprint(json.dumps(results))\n\""
+      },
+      "id": "node_008",
+      "name": "Validate Structure",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [1360, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const stdout = $json.stdout.trim();\nlet validation;\ntry { validation = JSON.parse(stdout); } catch(e) {\n  return [{ json: { valid: false, errors: ['Impossibile parsare output validazione'], raw: stdout } }];\n}\nconst errors = [], issues = [];\nfor (const item of validation) {\n  if (item.status === 'ERROR') errors.push(item.negozio + ': ' + item.errore);\n  else if (item.colonne < 17) issues.push(item.negozio + ': solo ' + item.colonne + ' colonne (attese >=17)');\n  else if (item.righe_dati !== 12) issues.push(item.negozio + ': ' + item.righe_dati + ' righe dati (attese 12)');\n}\nreturn [{ json: { valid: errors.length === 0 && issues.length === 0, errors, issues, details: validation } }];"
+      },
+      "id": "node_009",
+      "name": "Parse Validation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1580, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+          "conditions": [{ "id": "c02", "leftValue": "={{ $json.valid }}", "rightValue": true, "operator": { "type": "boolean", "operation": "true" } }],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node_010",
+      "name": "Structure OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1800, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const errors = $json.errors || [];\nconst issues = $json.issues || [];\nconst all = [...errors, ...issues];\nconst pq = [];\nfor (const issue of all) {\n  if (issue.includes('colonne')) {\n    pq.push({ problema: issue, azione_power_query: 'Aprire il file in Excel → Dati → Trasforma dati → Verificare che tutte le 18 colonne siano presenti (Mese, Fatturato, Fatturato PY, N. Scontrini, N. Ingressi, UPT, Sconto %, Margine %, Stock, Ore, Resi %, Note).', azione_manuale: 'Aggiungere le colonne mancanti nel gestionale prima di esportare.' });\n  } else if (issue.includes('righe')) {\n    pq.push({ problema: issue, azione_power_query: 'In Power Query Editor: rimuovere filtri attivi sulla colonna Mese. Caricare tutti e 12 i mesi.', azione_manuale: 'Verificare che il file di export copra tutti i 12 mesi.' });\n  } else {\n    pq.push({ problema: issue, azione_power_query: 'Aprire il file e verificare la struttura manualmente.', azione_manuale: 'Contattare chi gestisce il gestionale.' });\n  }\n}\nreturn [{ json: { pq_instructions: pq, all_issues: all } }];"
+      },
+      "id": "node_011",
+      "name": "Genera Istruzioni Power Query",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1800, 480]
+    },
+    {
+      "parameters": {
+        "fromEmail": "n8n@azienda.it",
+        "toEmail": "={{ $('Set Variables').first().json.EMAIL_RECIPIENT }}",
+        "subject": "[KPI Abbigliamento] Struttura file non valida — Azioni Power Query richieste",
+        "emailType": "html",
+        "message": "=<h2 style='color:#E67E22'>File xlsx non validi</h2><p>Problemi rilevati:</p><ul>{{ $json.all_issues.map(i => '<li>' + i + '</li>').join('') }}</ul><h3>Cosa fare in Power Query</h3>{{ $json.pq_instructions.map(i => '<div style=\"border:1px solid #E67E22;padding:10px;margin:8px 0;border-radius:4px\"><strong>Problema:</strong> ' + i.problema + '<br><strong>In Power Query:</strong> ' + i.azione_power_query + '<br><strong>Azione manuale:</strong> ' + i.azione_manuale + '</div>').join('') }}<p>Dopo la correzione, ri-eseguire il workflow manualmente.</p>",
+        "options": {}
+      },
+      "id": "node_012",
+      "name": "Email Istruzioni PQ",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [2020, 480]
+    },
+    {
+      "parameters": {
+        "command": "=python3 {{ $('Set Variables').first().json.SCRIPT_PATH }} --output {{ $('Genera Nome File Output').first().json.OUTPUT_PATH }} 2>&1"
+      },
+      "id": "node_013",
+      "name": "Esegui Script Python",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [2020, 300],
+      "notes": "Lancia analisi_kpi.py passando il percorso con data come --output. Il file viene creato con il nome datato — nessuna sovrascrittura dei file precedenti."
+    },
+    {
+      "parameters": {
+        "jsCode": "const out = $json.stdout || '';\nconst rc  = $json.exitCode || 0;\nif (rc !== 0) {\n  return [{ json: { success: false, error: 'Script Python terminato con errore (RC=' + rc + ')', output: out } }];\n}\n// Estrae OUTPUT_BASENAME dalla riga dedicata nello stdout\nconst basenameMatch = out.match(/OUTPUT_BASENAME=(.+)/);\nconst fileMatch     = out.match(/OUTPUT_FILE=(.+)/);\nconst basename  = basenameMatch ? basenameMatch[1].trim() : $('Genera Nome File Output').first().json.OUTPUT_BASENAME;\nconst filePath  = fileMatch     ? fileMatch[1].trim()     : $('Genera Nome File Output').first().json.OUTPUT_PATH;\nconst okSteps   = out.split('\\n').filter(l => l.includes('[OK]'));\nreturn [{ json: {\n  success:    true,\n  output_file:    filePath,\n  output_basename: basename,\n  steps_ok:   okSteps,\n  timestamp:  new Date().toISOString()\n}}];"
+      },
+      "id": "node_014",
+      "name": "Parse Script Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2240, 300],
+      "notes": "Estrae il nome file effettivo dallo stdout dello script (riga OUTPUT_BASENAME=). Gestisce anche il caso di errore."
+    },
+    {
+      "parameters": {
+        "jsCode": "const vars  = $('Set Variables').first().json;\nconst res   = $('Parse Script Output').first().json;\nconst fnOut = $('Genera Nome File Output').first().json;\nconst now   = new Date();\nconst dateIT = now.toLocaleDateString('it-IT', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });\nconst steps = (res.steps_ok || []).join('<br>');\nconst errBlock = res.success\n  ? '<div style=\"color:#1E8449\">Nessun errore rilevato.</div>'\n  : '<div style=\"color:#C0392B\">ATTENZIONE: ' + (res.error || 'errore sconosciuto') + '</div>';\nconst body = '<div style=\"font-family:Arial,sans-serif;max-width:620px\">'\n  + '<div style=\"background:#1F3864;color:#FFF;padding:20px 24px;border-radius:4px 4px 0 0\">'\n  + '<h2 style=\"margin:0;font-size:18px\">Report KPI Abbigliamento</h2>'\n  + '<p style=\"margin:4px 0 0;opacity:.8;font-size:13px\">' + dateIT + '</p></div>'\n  + '<div style=\"background:#FFF;border:1px solid #DDD;border-top:none;padding:20px 24px;border-radius:0 0 4px 4px\">'\n  + '<h3 style=\"color:#1F3864\">Analisi completata</h3>'\n  + '<p>File generato: <strong>' + res.output_basename + '</strong></p>'\n  + '<p>Percorso completo: <code>' + res.output_file + '</code></p>'\n  + '<p>I file precedenti nella cartella dati/ rimangono intatti.</p>'\n  + '<h3 style=\"color:#1F3864\">Fogli generati</h3><p>' + steps + '</p>'\n  + errBlock\n  + '<h3 style=\"color:#1F3864\">Prossimi passi</h3>'\n  + '<ol style=\"font-size:13px\"><li>Aprire <strong>' + res.output_basename + '</strong></li>'\n  + '<li>Consultare il foglio <strong>Anomalie e Allerte</strong></li>'\n  + '<li>Verificare il foglio <strong>Interventi Consigliati</strong></li></ol>'\n  + '<hr style=\"margin:16px 0;border:none;border-top:1px solid #EEE\">'\n  + '<p style=\"font-size:11px;color:#777\">Generato da n8n &mdash; ' + res.timestamp + '</p>'\n  + '</div></div>';\nreturn [{ json: { html_body: body, subject: '[KPI Abbigliamento] Report ' + fnOut.OUTPUT_DATE + ' &mdash; ' + res.output_basename } }];"
+      },
+      "id": "node_015",
+      "name": "Componi Report Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2460, 300]
+    },
+    {
+      "parameters": {
+        "fromEmail": "n8n@azienda.it",
+        "toEmail": "={{ $('Set Variables').first().json.EMAIL_RECIPIENT }}",
+        "subject": "={{ $json.subject }}",
+        "emailType": "html",
+        "message": "={{ $json.html_body }}",
+        "options": {}
+      },
+      "id": "node_016",
+      "name": "Invia Report Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [2680, 300]
+    }
+  ],
+  "connections": {
+    "Trigger Lunedì 07:00":   { "main": [[{ "node": "Set Variables",            "type": "main", "index": 0 }]] },
+    "Set Variables":          { "main": [[{ "node": "Genera Nome File Output",   "type": "main", "index": 0 }]] },
+    "Genera Nome File Output":{ "main": [[{ "node": "Check Files Exist",         "type": "main", "index": 0 }]] },
+    "Check Files Exist":      { "main": [[{ "node": "Files OK?",                 "type": "main", "index": 0 }]] },
+    "Files OK?": {
+      "main": [
+        [{ "node": "Validate Structure",      "type": "main", "index": 0 }],
+        [{ "node": "Error — File Mancante",   "type": "main", "index": 0 }]
+      ]
+    },
+    "Error — File Mancante":  { "main": [[{ "node": "Email Errore File",         "type": "main", "index": 0 }]] },
+    "Validate Structure":     { "main": [[{ "node": "Parse Validation",          "type": "main", "index": 0 }]] },
+    "Parse Validation":       { "main": [[{ "node": "Structure OK?",             "type": "main", "index": 0 }]] },
+    "Structure OK?": {
+      "main": [
+        [{ "node": "Esegui Script Python",         "type": "main", "index": 0 }],
+        [{ "node": "Genera Istruzioni Power Query", "type": "main", "index": 0 }]
+      ]
+    },
+    "Genera Istruzioni Power Query": { "main": [[{ "node": "Email Istruzioni PQ",   "type": "main", "index": 0 }]] },
+    "Esegui Script Python":          { "main": [[{ "node": "Parse Script Output",   "type": "main", "index": 0 }]] },
+    "Parse Script Output":           { "main": [[{ "node": "Componi Report Email",  "type": "main", "index": 0 }]] },
+    "Componi Report Email":          { "main": [[{ "node": "Invia Report Email",    "type": "main", "index": 0 }]] }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "staticData": null,
+  "meta": { "instanceId": "kpi-abbigliamento-v1.1" },
+  "pinData": {},
+  "versionId": "1.1.0",
+  "triggerCount": 1,
+  "tags": [
+    { "createdAt": "2026-06-04", "id": "t01", "name": "KPI" },
+    { "createdAt": "2026-06-04", "id": "t02", "name": "Abbigliamento" },
+    { "createdAt": "2026-06-04", "id": "t03", "name": "Automazione" }
+  ]
+}

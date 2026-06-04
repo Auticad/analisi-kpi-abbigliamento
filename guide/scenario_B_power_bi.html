@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scenario B — Power BI | Analisi KPI Abbigliamento</title>
+<style>
+  :root{--blu:#1F3864;--blu2:#2E4057;--acc:#8E44AD;--acc2:#6C3483;--ok:#27AE60;--warn:#E67E22;--crit:#C0392B;--bg:#F4F6F9;--card:#FFF;--txt:#222}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:14px;line-height:1.6}
+  header{background:linear-gradient(135deg,#1F3864,#8E44AD);color:#FFF;padding:28px 40px}
+  header h1{font-size:22px;margin-bottom:6px}
+  header p{font-size:13px;opacity:.85}
+  .badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:bold;margin-left:10px;background:#8E44AD;color:#FFF}
+  nav{background:var(--blu2);padding:10px 40px;display:flex;gap:8px;flex-wrap:wrap}
+  nav a{color:#BDC3C7;text-decoration:none;font-size:12px;padding:4px 10px;border-radius:4px}
+  nav a:hover{background:rgba(255,255,255,.1);color:#FFF}
+  main{max-width:1100px;margin:0 auto;padding:30px 20px}
+  .intro-box{background:#F5EEF8;border-left:4px solid var(--acc);padding:16px 20px;border-radius:4px;margin-bottom:28px}
+  .intro-box h2{color:var(--acc);font-size:16px;margin-bottom:8px}
+  h2.section{color:var(--blu);font-size:18px;margin:32px 0 14px;padding-bottom:6px;border-bottom:2px solid var(--acc)}
+  h3.sub{color:var(--acc2);font-size:15px;margin:20px 0 10px}
+  .card{background:var(--card);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.1);padding:20px 24px;margin-bottom:18px}
+  .step{display:flex;gap:16px;margin-bottom:20px;align-items:flex-start}
+  .step-num{min-width:36px;height:36px;background:var(--acc);color:#FFF;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:15px;flex-shrink:0}
+  .step-body h4{color:var(--acc2);font-size:14px;margin-bottom:6px;font-weight:bold}
+  .step-body p,.step-body li{font-size:13px;line-height:1.6}
+  .step-body ul{padding-left:18px;margin-top:6px}
+  code{background:#EEF;color:#C0392B;padding:1px 5px;border-radius:3px;font-size:12px;font-family:monospace}
+  pre{background:#1E1E1E;color:#D4D4D4;padding:14px 18px;border-radius:5px;font-size:12px;overflow-x:auto;margin:10px 0;line-height:1.5}
+  .warn-box{background:#FEF9E7;border-left:4px solid var(--warn);padding:12px 16px;border-radius:4px;font-size:13px;margin:12px 0}
+  .ok-box{background:#EAFAF1;border-left:4px solid var(--ok);padding:12px 16px;border-radius:4px;font-size:13px;margin:12px 0}
+  .crit-box{background:#FDEDEC;border-left:4px solid var(--crit);padding:12px 16px;border-radius:4px;font-size:13px;margin:12px 0}
+  .report-card{background:#FFF;border:1px solid #D7BDE2;border-radius:8px;padding:18px;margin-bottom:16px}
+  .report-card h4{color:var(--acc);font-size:15px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .report-num{background:var(--acc);color:#FFF;border-radius:50%;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;flex-shrink:0}
+  table{width:100%;border-collapse:collapse;font-size:12px;margin:12px 0}
+  th{background:var(--acc);color:#FFF;padding:8px 12px;text-align:left}
+  td{padding:7px 12px;border-bottom:1px solid #EEE}
+  tr:nth-child(even) td{background:#F8F9FA}
+  .col2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+  .col3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:12px}
+  .kpi-chip{background:#F5EEF8;border:1px solid #D7BDE2;border-radius:6px;padding:10px 14px;font-size:13px}
+  .kpi-chip strong{color:var(--acc);display:block;margin-bottom:4px;font-size:12px}
+  footer{background:var(--blu);color:#BDC3C7;text-align:center;padding:16px;font-size:12px;margin-top:40px}
+  .toc{background:#FFF;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.08);padding:16px 24px;margin-bottom:28px}
+  .toc h3{color:var(--acc);font-size:14px;margin-bottom:10px}
+  .toc ol{padding-left:20px}
+  .toc li{font-size:13px;margin-bottom:4px}
+  .toc a{color:var(--acc);text-decoration:none}
+  .toc a:hover{text-decoration:underline}
+  .proc-step{background:#F5EEF8;border-radius:6px;padding:14px 18px;margin-bottom:10px;display:flex;gap:14px}
+  .proc-step .num{color:var(--acc);font-weight:bold;font-size:18px;min-width:24px}
+  .proc-step .body strong{color:var(--acc2);display:block;margin-bottom:4px;font-size:13px}
+  .proc-step .body p{font-size:13px}
+  @media(max-width:700px){.col2,.col3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Scenario B — Power BI <span class="badge">SCENARIO B</span></h1>
+  <p>Analisi KPI Abbigliamento · Dashboard interattiva, DAX misure, report condivisibili</p>
+</header>
+<nav>
+  <a href="scenario_A_power_query.html">Scenario A</a>
+  <a href="scenario_B_power_bi.html">▶ Scenario B</a>
+  <a href="scenario_C_python.html">Scenario C</a>
+</nav>
+<main>
+
+<div class="intro-box">
+  <h2>Sintesi</h2>
+  <p>Power BI Desktop legge i 3 file xlsx, li consolida nel modello dati, calcola le misure DAX e produce report pubblicabili online. Il risultato è una dashboard interattiva condivisibile via URL con qualsiasi stakeholder, senza che debbano avere Excel o Python.</p>
+  <p style="margin-top:8px"><strong>Prerequisiti:</strong> Power BI Desktop (gratuito) · Power BI Service per la condivisione (richiede licenza Pro o Premium Per User, ~10 EUR/mese). I file xlsx devono essere accessibili da una cartella locale, OneDrive o SharePoint.</p>
+</div>
+
+<div class="toc">
+  <h3>Indice</h3>
+  <ol>
+    <li><a href="#connessione">Connessione e importazione dati</a></li>
+    <li><a href="#trasformazione">Trasformazione in Power Query</a></li>
+    <li><a href="#modello">Modello dati e relazioni</a></li>
+    <li><a href="#dax">Misure DAX principali</a></li>
+    <li><a href="#report">I 4 report più efficienti</a></li>
+    <li><a href="#processo">Processo di realizzazione step-by-step</a></li>
+    <li><a href="#pubblicazione">Pubblicazione e condivisione</a></li>
+    <li><a href="#pro-contro">Pro e contro dello Scenario B</a></li>
+  </ol>
+</div>
+
+<h2 class="section" id="connessione">1. Connessione e importazione dati</h2>
+<div class="card">
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-body">
+      <h4>Apri Power BI Desktop → Recupera dati → Excel</h4>
+      <p>Seleziona <code>Negozio_A_Centro.xlsx</code>. Nel Navigator, seleziona il foglio <code>KPI_Mensili</code> → Trasforma dati (apre Power Query integrato).</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-body">
+      <h4>Importa anche i file B e C</h4>
+      <p>Home → Nuova origine → Excel. Importa i restanti due file. Rinomina le query: <code>Raw_Negozio_A</code>, <code>Raw_Negozio_B</code>, <code>Raw_Negozio_C</code>.</p>
+    </div>
+  </div>
+  <div class="ok-box">Alternativa scalabile: importa dalla cartella (Recupera dati → Altro → Cartella). Power BI trova tutti i file xlsx nella directory e li carica in automatico. Aggiungi un nuovo negozio nella cartella: il prossimo refresh lo includerà senza modificare il modello.</div>
+</div>
+
+<h2 class="section" id="trasformazione">2. Trasformazione in Power Query</h2>
+<div class="card">
+  <p>Per ciascuna query Raw applicare in sequenza:</p>
+  <div class="col2">
+    <div>
+      <strong>Pulizia obbligatoria</strong>
+      <ul style="margin-top:6px;font-size:13px;padding-left:16px">
+        <li>Promuovi prima riga come intestazione</li>
+        <li>Rimuovi righe con Mese = null o "TOTALE"</li>
+        <li>Verifica tipi: numeri come Decimal, Mese come Text</li>
+        <li>Aggiungi colonna <strong>Negozio</strong> (custom column con il nome negozio)</li>
+        <li>Aggiungi colonna <strong>Mese_num</strong> (per ordinamento)</li>
+      </ul>
+    </div>
+    <div>
+      <strong>Normalizzazione nomi colonne</strong>
+      <ul style="margin-top:6px;font-size:13px;padding-left:16px">
+        <li>Rinomina le colonne con nomi coerenti tra i 3 file: <code>Fatturato</code>, <code>Fatturato_PY</code>, <code>Scontrini</code>, <code>Ingressi</code>, <code>UPT</code>, <code>Sconto_pct</code>, <code>Margine_pct</code>, <code>Stock</code>, <code>Ore</code>, <code>Resi_pct</code></li>
+        <li>Mantieni solo le colonne necessarie, elimina "Note Anomalie"</li>
+      </ul>
+    </div>
+  </div>
+  <div class="step" style="margin-top:16px">
+    <div class="step-num">→</div>
+    <div class="step-body">
+      <h4>Crea query Accodata: "KPI_Tutti"</h4>
+      <p>Home → Accodamento query come nuovo oggetto → seleziona Raw_A, Raw_B, Raw_C. Rinomina "KPI_Tutti". Marca le altre 3 come "Solo connessione". Carica solo <code>KPI_Tutti</code> nel modello.</p>
+    </div>
+  </div>
+</div>
+
+<h2 class="section" id="modello">3. Modello dati e relazioni</h2>
+<div class="card">
+  <p>Con un'unica tabella dati (<code>KPI_Tutti</code>), la struttura è semplice. Aggiungi due tabelle di supporto:</p>
+  <table>
+    <tr><th>Tabella</th><th>Colonne</th><th>Scopo</th></tr>
+    <tr><td><code>Dim_Mese</code></td><td>Mese_num, Mese_nome, Trimestre, Semestre</td><td>Ordinamento e aggregazioni temporali</td></tr>
+    <tr><td><code>Dim_Negozio</code></td><td>Negozio, Tipo, Citta, Area_mq</td><td>Filtri e attributi negozio</td></tr>
+    <tr><td><code>KPI_Tutti</code></td><td>Tutti i dati grezzi + Negozio + Mese_num</td><td>Fatto principale</td></tr>
+  </table>
+  <p style="font-size:13px;margin-top:10px">Relazioni da creare in Vista Modello:</p>
+  <ul style="font-size:13px;padding-left:18px;margin-top:6px">
+    <li><code>KPI_Tutti[Mese_num]</code> → <code>Dim_Mese[Mese_num]</code> (Many-to-one)</li>
+    <li><code>KPI_Tutti[Negozio]</code> → <code>Dim_Negozio[Negozio]</code> (Many-to-one)</li>
+  </ul>
+  <div class="warn-box">Crea <code>Dim_Mese</code> come query Power Query con una lista 1–12 e le colonne di testo, oppure generala con DAX: <code>Dim_Mese = GENERATESERIES(1,12,1)</code> + colonne calcolate.</div>
+</div>
+
+<h2 class="section" id="dax">4. Misure DAX principali</h2>
+<div class="card">
+  <p>Queste misure DAX sono la base del modello. Creale nel gruppo "Misure KPI" per tenere ordine.</p>
+  <table>
+    <tr><th>Misura</th><th>Formula DAX</th></tr>
+    <tr><td>Fatturato Totale</td><td><code>SUM(KPI_Tutti[Fatturato])</code></td></tr>
+    <tr><td>Fatturato PY Totale</td><td><code>SUM(KPI_Tutti[Fatturato_PY])</code></td></tr>
+    <tr><td>LFL %</td><td><code>DIVIDE([Fatturato Totale] - [Fatturato PY Totale], [Fatturato PY Totale])</code></td></tr>
+    <tr><td>Scontrini Totali</td><td><code>SUM(KPI_Tutti[Scontrini])</code></td></tr>
+    <tr><td>Ingressi Totali</td><td><code>SUM(KPI_Tutti[Ingressi])</code></td></tr>
+    <tr><td>Tasso Conversione</td><td><code>DIVIDE([Scontrini Totali], [Ingressi Totali])</code></td></tr>
+    <tr><td>Scontrino Medio</td><td><code>DIVIDE([Fatturato Totale], [Scontrini Totali])</code></td></tr>
+    <tr><td>Margine Medio %</td><td><code>AVERAGE(KPI_Tutti[Margine_pct])</code></td></tr>
+    <tr><td>Sconto Medio %</td><td><code>AVERAGE(KPI_Tutti[Sconto_pct])</code></td></tr>
+    <tr><td>Ore Totali</td><td><code>SUM(KPI_Tutti[Ore])</code></td></tr>
+    <tr><td>Fatt/Ora</td><td><code>DIVIDE([Fatturato Totale], [Ore Totali])</code></td></tr>
+    <tr><td>Stock Medio</td><td><code>AVERAGE(KPI_Tutti[Stock])</code></td></tr>
+    <tr><td>Rotazione Stock</td><td><code>DIVIDE([Fatturato Totale] * 12, [Stock Medio])</code></td></tr>
+    <tr><td>Semaforo LFL</td><td><code>IF([LFL %] >= 0, "OK", IF([LFL %] >= -0.05, "ATTENZIONE", "CRITICO"))</code></td></tr>
+    <tr><td>Semaforo Margine</td><td><code>IF([Margine Medio %] >= 0.25, "OK", IF([Margine Medio %] >= 0.15, "ATTENZIONE", "CRITICO"))</code></td></tr>
+  </table>
+  <div class="ok-box">Le misure DAX sono sensibili al contesto di filtro: aggiungendo uno slicer Negozio o Mese, tutte le misure si ricalcolano in automatico per il subset selezionato — senza riscrivere nulla.</div>
+</div>
+
+<h2 class="section" id="report">5. I 4 report più efficienti</h2>
+<div class="card">
+  <p>Questi 4 report coprono l'analisi completa di tutti e 3 i scenari di crisi identificati. Ogni report è una pagina del file .pbix.</p>
+</div>
+
+<div class="report-card">
+  <h4><span class="report-num">1</span> Sales Overview — Performance Commerciale</h4>
+  <p style="font-size:13px;color:#555;margin-bottom:12px">Risponde alla domanda: <em>Come stiamo andando vs anno scorso e tra negozi?</em></p>
+  <div class="col2">
+    <div>
+      <strong style="font-size:13px">Elementi del report</strong>
+      <ul style="margin-top:6px;font-size:13px;padding-left:16px">
+        <li><strong>KPI Card:</strong> Fatturato YTD, LFL%, Scontrino Medio</li>
+        <li><strong>Grafico linee:</strong> Fatturato mensile per negozio (3 serie)</li>
+        <li><strong>Grafico colonne cluster:</strong> Fatturato vs PY per negozio</li>
+        <li><strong>Matrice:</strong> Mese × Negozio con LFL% e formattazione condizionale</li>
+        <li><strong>Slicer:</strong> Negozio, Trimestre</li>
+      </ul>
+    </div>
+    <div>
+      <strong style="font-size:13px">Cosa rivela</strong>
+      <ul style="margin-top:6px;font-size:13px;padding-left:16px">
+        <li>LFL negativo da luglio su tutti e 3 i negozi</li>
+        <li>Negozio C: fatturato alto ma instabile vs PY da luglio</li>
+        <li>Negozio B: calo da giugno — anticipa la crisi personale</li>
+        <li>Stagionalità: picchi Marzo, Novembre, Dicembre</li>
+      </ul>
+    </div>
+  </div>
+  <div class="proc-step" style="margin-top:12px">
+    <div class="num">→</div>
+    <div class="body"><strong>Processo di realizzazione (30 min)</strong>
+      <p>Inserisci 3 card KPI con le misure DAX → Aggiungi grafico a linee (asse X: Dim_Mese[Mese_nome], Y: [Fatturato Totale], legenda: KPI_Tutti[Negozio]) → Aggiungi matrice con formato condizionale su [LFL %] → Inserisci slicer su Negozio e Trimestre → Allinea e formatta.</p>
+    </div>
+  </div>
+</div>
+
+<div class="report-card">
+  <h4><span class="report-num">2</span> Stock &amp; Margine — Analisi Economicità (Negozio A e C)</h4>
+  <p style="font-size:13px;color:#555;margin-bottom:12px">Risponde a: <em>Abbiamo stock in eccesso? Stiamo guadagnando abbastanza per ogni EUR di fatturato?</em></p>
+  <div class="col2">
+    <div>
+      <strong style="font-size:13px">Elementi del report</strong>
+      <ul style="margin-top:6px;font-size:13px;padding-left:16px">
+        <li><strong>KPI Card:</strong> Margine Medio %, Sconto Medio %, Rotazione Stock</li>
+        <li><strong>Grafico a colonne 100%:</strong> Margine vs Sconto per negozio × mese</li>
+        <li><strong>Grafico linee:</strong> Trend rotazione stock mensile per negozio</li>
+        <li><strong>Gauge:</strong> Rotazione Stock vs target 6x/anno</li>
+        <li><strong>Scatter:</strong> Sconto % vs Margine % (ogni punto = negozio × mese)</li>
+      </ul>
+    </div>
+    <div>
+      <strong style="font-size:13px">Cosa rivela</strong>
+      <ul style="margin-top:6px;font-size:13px;padding-left:16px">
+        <li>Negozio A: rotazione crolla da 6x a 2.5x tra aprile e agosto</li>
+        <li>Negozio C: correlazione inversa sconto–margine tutto l'anno</li>
+        <li>Il gauge mostra subito i negozi sotto target</li>
+        <li>Lo scatter evidenzia che aumentare sconto non porta proporzionalmente più volumi</li>
+      </ul>
+    </div>
+  </div>
+  <div class="proc-step" style="margin-top:12px">
+    <div class="num">→</div>
+    <div class="body"><strong>Processo di realizzazione (45 min)</strong>
+      <p>Il gauge richiede: misura target (valore fisso 6) + misura attuale [Rotazione Stock]. Scatter: X = [Sconto Medio %], Y = [Margine Medio %], dimensione bolle = [Fatturato Totale]. Colonne 100%: calcola misura "Quota Margine" = [Margine Medio %] e "Quota Sconto" = [Sconto Medio %] per le due serie.</p>
+    </div>
+  </div>
+</div>
+
+<div class="report-card">
+  <h4><span class="report-num">3</span> Efficienza Personale — Produttività Staff (Negozio B)</h4>
+  <p style="font-size:13px;color:#555;margin-bottom:12px">Risponde a: <em>Il personale lavora le ore giuste? Ogni ora lavorata produce abbastanza fatturato?</em></p>
+  <div class="col2">
+    <div>
+      <strong style="font-size:13px">Elementi del report</strong>
+      <ul style="margin-top:6px;font-size:13px;padding-left:16px">
+        <li><strong>KPI Card:</strong> Fatt/Ora, Ore Totali, Scontrino Medio</li>
+        <li><strong>Grafico linee doppio asse:</strong> Fatturato (asse sx) + Ore Lavorate (asse dx) per mese</li>
+        <li><strong>Grafico barre:</strong> Fatt/Ora per negozio × mese (con linea soglia 100 EUR)</li>
+        <li><strong>Heatmap (matrice):</strong> Negozio × Mese con Fatt/Ora e colore condizionale</li>
+        <li><strong>Card:</strong> Mese con Fatt/Ora minimo (evidenzia luglio–agosto Neg. B)</li>
+      </ul>
+    </div>
+    <div>
+      <strong style="font-size:13px">Cosa rivela</strong>
+      <ul style="margin-top:6px;font-size:13px;padding-left:16px">
+        <li>Negozio B: ore crollano a giugno mentre il fatturato resta costante → Fatt/ora apparentemente OK, ma il volume non regge con pochi staff</li>
+        <li>Da luglio: sia ore che fatturato calano — doppia pressione</li>
+        <li>Il confronto tra negozi mostra che A e C mantengono un Fatt/Ora più stabile</li>
+      </ul>
+    </div>
+  </div>
+  <div class="proc-step" style="margin-top:12px">
+    <div class="num">→</div>
+    <div class="body"><strong>Processo di realizzazione (40 min)</strong>
+      <p>Il grafico doppio asse in Power BI: inserisci grafico a linee → aggiungi [Ore Totali] come seconda misura → trascina nel campo "Asse Y secondario". Per la linea soglia nel bar chart: crea misura <code>Target_Fatt_Ora = 100</code> e aggiungila come linea costante usando "Aggiunge ulteriore asse Y" o tramite un grafico a linee sovrapposto.</p>
+    </div>
+  </div>
+</div>
+
+<div class="report-card">
+  <h4><span class="report-num">4</span> Conversion Rate &amp; Traffico — Crisi Comune</h4>
+  <p style="font-size:13px;color:#555;margin-bottom:12px">Risponde a: <em>Il calo da luglio è un problema di traffico, di conversione, o entrambi?</em></p>
+  <div class="col2">
+    <div>
+      <strong style="font-size:13px">Elementi del report</strong>
+      <ul style="margin-top:6px;font-size:13px;padding-left:16px">
+        <li><strong>KPI Card:</strong> Tasso Conversione, Ingressi Totali, Scontrini Totali</li>
+        <li><strong>Grafico linee:</strong> Conversion Rate mensile per negozio</li>
+        <li><strong>Grafico barre impilate:</strong> Ingressi per negozio × mese (trend traffico)</li>
+        <li><strong>Scatter per mese:</strong> Ingressi (X) vs Scontrini (Y) — pendenza = conv. rate</li>
+        <li><strong>Semaforo:</strong> Tabella negozi con colore stato (OK/ATTENZIONE/CRITICO)</li>
+      </ul>
+    </div>
+    <div>
+      <strong style="font-size:13px">Cosa rivela</strong>
+      <ul style="margin-top:6px;font-size:13px;padding-left:16px">
+        <li>La crisi comune è un problema di traffico (ingressi calano), non solo di conversione</li>
+        <li>Il conversion rate rimane relativamente stabile: chi entra compra — ma entrano in meno</li>
+        <li>Consente di distinguere il problema di traffico (azione marketing) dal problema di conversione (azione store)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="proc-step" style="margin-top:12px">
+    <div class="num">→</div>
+    <div class="body"><strong>Processo di realizzazione (35 min)</strong>
+      <p>La semaforo table: usa la visualizzazione Matrice. Aggiungi colonne calcolate con le misure [Semaforo LFL] e [Semaforo Margine] → usa la formattazione condizionale per colorare le celle in base al testo (OK=verde, ATTENZIONE=giallo, CRITICO=rosso). Il tooltip personalizzato: crea una pagina tooltip dedicata e collegala al grafico scatter.</p>
+    </div>
+  </div>
+</div>
+
+<h2 class="section" id="processo">6. Processo di realizzazione completo</h2>
+<div class="card">
+  <div class="col2">
+    <div>
+      <strong>Giorno 1 — Setup (2–3 ore)</strong>
+      <ol style="margin-top:8px;font-size:13px;padding-left:16px">
+        <li>Importa i 3 file xlsx in Power Query</li>
+        <li>Applica la trasformazione e crea la query unificata</li>
+        <li>Crea le tabelle dimensione Dim_Mese e Dim_Negozio</li>
+        <li>Definisci le relazioni nel modello dati</li>
+        <li>Crea le misure DAX principali e verifica i totali</li>
+      </ol>
+    </div>
+    <div>
+      <strong>Giorno 2 — Report (3–4 ore)</strong>
+      <ol style="margin-top:8px;font-size:13px;padding-left:16px">
+        <li>Costruisci il Report 1 (Sales Overview)</li>
+        <li>Costruisci il Report 2 (Stock e Margine)</li>
+        <li>Costruisci il Report 3 (Efficienza Personale)</li>
+        <li>Costruisci il Report 4 (Conversione)</li>
+        <li>Aggiunge tema colori coerente e testi esplicativi</li>
+      </ol>
+    </div>
+  </div>
+  <div class="warn-box" style="margin-top:14px">Gestione mese di riferimento: quando i file xlsx vengono aggiornati mensalmente, il refresh in Power BI Desktop è manuale (tasto Aggiorna). Su Power BI Service, configurare l'aggiornamento pianificato tramite Gateway se i file sono in locale, o direttamente se sono su OneDrive/SharePoint.</div>
+</div>
+
+<h2 class="section" id="pubblicazione">7. Pubblicazione e condivisione</h2>
+<div class="card">
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-body">
+      <h4>Pubblica su Power BI Service</h4>
+      <p>Home → Pubblica → seleziona il workspace destinazione. Il file .pbix viene caricato e diventa accessibile via browser a <code>app.powerbi.com</code>.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-body">
+      <h4>Configura il refresh pianificato</h4>
+      <p>Nel dataset su Service: Impostazioni → Aggiornamento pianificato → ogni lunedì ore 07:00. Se i file xlsx sono su SharePoint, il Service si connette direttamente senza gateway locale.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-body">
+      <h4>Condividi il report o crea una App</h4>
+      <p>Condivisione diretta: click "Condividi" → inserisci email dei destinatari. App workspace: raggruppa i 4 report in una App pubblicata, con navigazione integrata tra le pagine.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">4</div>
+    <div class="step-body">
+      <h4>Alert automatici sui KPI critici</h4>
+      <p>Su Power BI Service, nelle card KPI: "Gestisci avvisi" → imposta soglia (es. LFL% &lt; -5%) → ricevi email automatica quando viene superata al prossimo refresh.</p>
+    </div>
+  </div>
+</div>
+
+<h2 class="section" id="pro-contro">8. Pro e contro dello Scenario B</h2>
+<div class="card">
+  <div class="col2">
+    <div>
+      <strong style="color:var(--ok)">✔ Pro</strong>
+      <ul style="margin-top:8px;font-size:13px;padding-left:18px">
+        <li>Dashboard interattive condivisibili via URL</li>
+        <li>DAX gestisce calcoli complessi in modo pulito</li>
+        <li>Alert automatici su KPI critici (senza VBA)</li>
+        <li>Scala bene: da 3 a 50+ negozi senza riscrivere il modello</li>
+        <li>Aggiornamento pianificato automatico</li>
+        <li>Mobile app nativa per consultazione da smartphone</li>
+        <li>Integrazione con Teams per embed delle dashboard</li>
+      </ul>
+    </div>
+    <div>
+      <strong style="color:var(--crit)">✗ Contro</strong>
+      <ul style="margin-top:8px;font-size:13px;padding-left:18px">
+        <li>Curva di apprendimento DAX non banale</li>
+        <li>Licenza Pro richiesta per condivisione (~10 EUR/utente/mese)</li>
+        <li>Setup iniziale più lungo dello Scenario A (1–2 giorni)</li>
+        <li>Il refresh automatico con file locali richiede un Gateway installato</li>
+        <li>Non è uno strumento di editing dati: per correggere i dati sorgente, devi tornare agli xlsx</li>
+      </ul>
+    </div>
+  </div>
+  <div class="ok-box" style="margin-top:16px"><strong>Quando scegliere lo Scenario B:</strong> team di 3+ persone che devono accedere alla dashboard in autonomia, necessità di alert automatici, catena di 5+ negozi, oppure vuoi che i responsabili non tecnici leggano i dati senza aprire Excel.</div>
+</div>
+
+</main>
+<footer>
+  <p>Analisi KPI Abbigliamento · Scenario B — Power BI · 2025</p>
+</footer>
+</body>
+</html>

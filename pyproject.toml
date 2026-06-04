@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "analisi-kpi-abbigliamento"
+version = "1.1.0"
+description = "Analisi KPI per catena retail abbigliamento: 3 scenari (Power Query, Power BI, Python) con workflow n8n."
+authors = [{ name = "Pietro Cammise", email = "pcammise@gmail.com" }]
+license = { text = "MIT" }
+readme = "README.md"
+requires-python = ">=3.9"
+keywords = ["retail", "kpi", "abbigliamento", "analisi-dati", "n8n", "power-query", "power-bi"]
+
+dependencies = [
+    "openpyxl>=3.1.0",
+    "pandas>=2.0.0",
+    "matplotlib>=3.7.0",
+]
+
+[project.urls]
+Repository  = "https://github.com/Auticad"
+Homepage    = "https://auticad.github.io/cv_cammise/"
+
+[project.scripts]
+analisi-kpi = "script.analisi_kpi:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["script*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]
