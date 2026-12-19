@@ -256,6 +256,8 @@ Estratti del file generato dallo script (dati sintetici).
 
 ![Benchmark annuale dei negozi](docs/img/benchmark-annuale.png)
 
+![Trend mensile del fatturato](docs/img/trend-mensile.png)
+
 ![Anomalie e allerte](docs/img/anomalie.png)
 
 ![Piano di intervento](docs/img/piano-di-intervento.png)
