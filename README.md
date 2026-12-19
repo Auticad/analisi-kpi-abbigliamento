@@ -1,34 +1,46 @@
 # Analisi KPI Abbigliamento
 
-**Tre scenari per automatizzare l'analisi settimanale dei KPI in una catena retail abbigliamento.**
+**Tre modi per automatizzare l'analisi settimanale dei KPI di una piccola catena di negozi di abbigliamento, pensati per chi gestisce o analizza la rete: responsabile di area, controller, analista.**
 
 Scenario A: Power Query + Excel · Scenario B: Power BI · Scenario C: Python + n8n
+
+**[Pagina del progetto](https://auticad.github.io/analisi-kpi-abbigliamento/)** · **[Guide](guide/)** · **[Relazione sui tre scenari](report/relazione_tre_scenari.html)**
 
 ![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?style=flat&logo=python&logoColor=white)
 ![n8n](https://img.shields.io/badge/n8n-workflow-EA4B71?style=flat&logo=n8n&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-green?style=flat)
 ![Version](https://img.shields.io/badge/version-1.1.0-blue?style=flat)
 
+> **Dati sintetici.** Tutti i dati sono simulati con l'aiuto di strumenti di intelligenza artificiale: nessun dato proviene da aziende reali e i nomi dei negozi sono inventati.
+
+> **Summary (EN).** Three ways to automate a weekly KPI review for a small apparel retail chain, using fully synthetic data: Excel with Power Query (guide), Power BI (guide) and Python with an n8n workflow (working code). The Python script reads three store workbooks, flags threshold breaches and writes a consolidated five-sheet Excel file; the n8n workflow runs it every Monday at 07:00 and emails the report. Documentation is in Italian.
+
 ---
 
 ## Sintesi
 
-Questo repository simula una catena a 3 punti vendita con crisi realistiche e differenziate, e dimostra come ridurre il ciclo di analisi settimanale da 2 ore di lavoro manuale a 15 minuti automatizzati — scegliendo lo strumento giusto per il contesto.
+Il repository simula una catena di 3 punti vendita con crisi differenziate e confronta tre strumenti per automatizzare l'analisi del lunedì mattina, oggi fatta a mano. L'ipotesi di partenza è un ciclo manuale di circa 2 ore (stima, non misurata). Lo script Python elabora i tre file in circa 1 secondo (misura del 19/12/2026 in un ambiente di prova).
 
-Ogni scenario è documentato con guida step-by-step, dati di simulazione, e output verificabile. Il workflow n8n nella cartella `n8n/` implementa il Scenario C in produzione.
+Che cosa c'è nel repository, scenario per scenario:
+
+| Scenario | Strumento | Contenuto |
+| -------- | --------- | --------- |
+| A | Power Query + Excel | Guida passo-passo (`guide/scenario_A_power_query.html`); i 3 file dei negozi contengono già le formule dei KPI |
+| B | Power BI | Guida con misure DAX e struttura dei report (`guide/scenario_B_power_bi.html`); il file `.pbix` non è incluso |
+| C | Python + n8n | Codice funzionante (`script/analisi_kpi.py`) e workflow n8n importabile |
 
 ---
 
 ## Struttura del repository
 
 ```
-Analisi_KPI_abbigliamento/
+analisi-kpi-abbigliamento/
 │
 ├── dati/                           # File xlsx di input e output
 │   ├── Negozio_A_Centro.xlsx       # Simulazione: crisi stock da aprile
 │   ├── Negozio_B_Periferia.xlsx    # Simulazione: crisi personale da giugno
 │   ├── Negozio_C_Outlet.xlsx       # Simulazione: crisi margini cronica
-│   └── analisi_consolidata_*.xlsx  # Output datato (generato da script)
+│   └── analisi_consolidata.xlsx    # Esempio di output (lo script lo genera con data nel nome)
 │
 ├── script/
 │   ├── __init__.py
@@ -45,7 +57,7 @@ Analisi_KPI_abbigliamento/
 ├── n8n/
 │   ├── docs/
 │   │   ├── guida_workflow_kpi_abbigliamento.html
-│   │   ├── workflow_n8n_diagram.png     # Flowchart a colori (2400x4200px)
+│   │   ├── workflow_n8n_diagram.png     # Flowchart del workflow (2421x4221 px)
 │   │   └── workflow_n8n_diagram.mermaid # Sorgente Mermaid
 │   └── workflows/
 │       └── 01-kpi-abbigliamento/
@@ -56,12 +68,11 @@ Analisi_KPI_abbigliamento/
 ├── .gitignore
 ├── .env.example
 ├── ABOUT.md
-├── CHANGELOG.md
 ├── LICENSE
 ├── Makefile
 ├── pyproject.toml
 ├── requirements.txt
-└── setup.sh
+└── setup.sh · setup.ps1 · setup.bat
 ```
 
 ---
@@ -160,7 +171,7 @@ make freeze       # Aggiorna requirements.txt con versioni esatte
 
 **Quando usarlo:** team piccoli, 2–5 negozi, setup in meno di un giorno, nessun costo aggiuntivo.
 
-Power Query importa, pulisce e consolida i dati dei 3 negozi in automatico. Al lunedì mattina: apri il file master, clicca _Aggiorna tutto_, leggi il riepilogo.
+La guida spiega come far importare, pulire e consolidare a Power Query i dati dei 3 negozi: il lunedì mattina si apre il file master, si clicca _Aggiorna tutto_ e si legge il riepilogo.
 
 → Guida completa: `guide/scenario_A_power_query.html`
 
@@ -168,7 +179,7 @@ Power Query importa, pulisce e consolida i dati dei 3 negozi in automatico. Al l
 
 **Quando usarlo:** team di 3+ persone, 5+ negozi, management non tecnico che accede in autonomia.
 
-4 report ottimizzati: Sales Overview, Stock & Margine, Efficienza Personale, Conversion Rate. Misure DAX, alert automatici su KPI critici, condivisione via URL o Teams.
+La guida descrive 4 report (Sales Overview, Stock & Margine, Efficienza Personale, Conversion Rate), le misure DAX, gli alert sui KPI critici e la condivisione via URL o Teams. Il file `.pbix` non è incluso nel repository.
 
 → Guida completa: `guide/scenario_B_power_bi.html`
 
@@ -176,7 +187,7 @@ Power Query importa, pulisce e consolida i dati dei 3 negozi in automatico. Al l
 
 **Quando usarlo:** automazione completa, nessun costo di licenza, integrazione in pipeline dati, base per analisi ML future.
 
-Lo script legge i 3 xlsx, calcola i KPI, segnala le anomalie rispetto a soglie configurabili e produce un file consolidato con nome datato (`analisi_consolidata_YYYYMMDD.xlsx`). Il workflow n8n lo esegue ogni lunedì alle 07:00.
+Lo script legge i 3 xlsx, calcola i KPI, segnala le anomalie rispetto a soglie configurabili e produce un file consolidato con nome datato (`analisi_consolidata_YYYYMMDD.xlsx`). Il workflow n8n lo esegue ogni lunedì alle 07:00 (cron `0 7 * * 1`).
 
 → Guida completa: `guide/scenario_C_python.html`
 
@@ -197,7 +208,7 @@ I 3 file xlsx replicano situazioni plausibili nel retail abbigliamento italiano 
 
 ## Workflow n8n
 
-Il workflow automatizza il Scenario C in produzione:
+Il workflow automatizza lo Scenario C:
 
 ```
 Trigger Lunedì 07:00
@@ -212,6 +223,8 @@ Trigger Lunedì 07:00
                       ❌ FALSE → Genera Istruzioni Power Query → Email PQ
       ❌ FALSE → Error File Mancante → Email Errore (include nome file atteso)
 ```
+
+<p align="center"><img src="n8n/docs/workflow_n8n_diagram.png" alt="Diagramma del workflow n8n: 16 nodi e 3 rami" width="380"></p>
 
 **Import:** n8n Desktop/Cloud → Workflows → Import from File → `n8n/workflows/01-kpi-abbigliamento/kpi_abbigliamento.json`
 
@@ -263,24 +276,26 @@ matplotlib >= 3.7.0   # generazione diagramma PNG (opzionale)
 
 ## About
 
-Questo progetto nasce da una domanda concreta: quanto tempo ci vuole davvero per passare dalla raccolta manuale dei KPI di 3 negozi a un sistema che produce un'analisi leggibile ogni lunedì mattina in 15 minuti?
+**Che cosa risolve.** Chi segue più negozi rifà ogni settimana lo stesso lavoro: raccogliere i file, ricalcolare i KPI, cercare a mano le anomalie. Il progetto mostra tre modi per automatizzarlo e aiuta a scegliere quello adatto alla dimensione del team, con pro e contro e una raccomandazione finale.
 
-La risposta dipende dallo strumento scelto. Il repository dimostra tre percorsi reali con dati simulati che replicano scenari di crisi plausibili nel retail abbigliamento italiano. Non è un tutorial generico: ogni scenario ha tempi di setup stimati, pro e contro concreti, e una raccomandazione finale motivata. Il workflow n8n aggiunge il livello di automazione completa — dall'acquisizione del file all'email di report — senza intervento umano.
+**Per chi è.** Per chi lavora in analisi retail o controllo di gestione e vuole confrontare Excel con Power Query, Power BI e Python con n8n; per chi valuta la mia impostazione di lavoro su un caso completo, dai dati al report via email.
+
+**Che cosa è e che cosa non è.** Solo lo Scenario C è implementato (script e workflow verificati: lo script gira sui tre file inclusi e produce il file consolidato). Gli Scenari A e B sono guide. Non è un prodotto in uso presso un'azienda e i dati sono simulati.
 
 **Cosa dimostra tecnicamente:**
 
 | Competenza                   | Dove si vede                                                                |
 | ---------------------------- | --------------------------------------------------------------------------- |
-| Python (pandas, openpyxl)    | `script/analisi_kpi.py` — 600 righe, 5 fogli di output, argomento CLI       |
-| Data modeling retail         | 18 KPI per negozio, 3 scenari di crisi + crisi comune, soglie configurabili |
+| Python (pandas, openpyxl)    | `script/analisi_kpi.py` — circa 600 righe, 5 fogli di output, argomento CLI |
+| Data modeling retail         | 16 KPI mensili per negozio, 3 scenari di crisi + crisi comune, soglie configurabili |
 | Excel (Power Query, formule) | 3 file xlsx con 87 formule ciascuno, 0 errori, codice colore standard       |
 | Automazione n8n              | Workflow 16 nodi, 3 rami, parsing stdout strutturato, storico datato        |
-| Visualizzazione              | Diagramma matplotlib 2400×4200px + sorgente Mermaid                         |
-| Struttura repository         | pyproject.toml, Makefile, setup.bat/ps1, .gitignore                         |
+| Visualizzazione              | Diagramma del workflow (PNG 2421×4221 px) + sorgente Mermaid                |
+| Struttura repository         | pyproject.toml, Makefile, setup.bat/ps1/sh, .gitignore                      |
 
-**Autore:** Pietro Cammise — Data &BI Analyst
+**Autore:** Pietro Cammise — Data & BI Analyst · Java & AI Developer
 
-GitHub: [Auticad](https://github.com/Auticad) · Portfolio: [auticad.github.io/cv_cammise](https://auticad.github.io/cv_cammise/) · Email: pcammise@gmail.com
+CV: [auticad.github.io/cv_cammise](https://auticad.github.io/cv_cammise) · Portfolio: [auticad.github.io/CV-Portfolio-Web](https://auticad.github.io/CV-Portfolio-Web/) · GitHub: [Auticad](https://github.com/Auticad) · LinkedIn: [pietrocammise](https://www.linkedin.com/in/pietrocammise) · Email: pietro_cam@hotmail.com
 
 ---
 

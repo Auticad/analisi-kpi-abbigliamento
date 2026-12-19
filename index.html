@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analisi KPI Abbigliamento</title>
+<meta name="description" content="Tre modi per automatizzare l'analisi settimanale dei KPI di una catena di negozi di abbigliamento: Power Query, Power BI, Python con n8n. Dati sintetici.">
+<style>
+body{margin:0;background:#fff;color:#222;font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 56px}
+h1{font-size:1.8rem;margin:0 0 .3rem}
+h2{color:#e6a817;font-size:1.2rem;margin-top:2rem}
+.note{background:#fff8e1;border-left:3px solid #e6a817;padding:10px 14px;margin:1.2rem 0}
+table{border-collapse:collapse;width:100%;margin:1rem 0}
+th{background:#e6a817;color:#fff;text-align:left}
+th,td{padding:8px 10px;border-bottom:1px solid #eee;vertical-align:top}
+a{color:#1565c0}
+img{max-width:100%;height:auto}
+code{background:#f0ede8;color:#8b4513;padding:1px 5px;border-radius:3px}
+@media print{table,img{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<h1>Analisi KPI Abbigliamento</h1>
+<p>Tre modi per automatizzare l'analisi settimanale dei KPI di una piccola catena di negozi di abbigliamento: Power Query ed Excel, Power BI, Python con n8n.</p>
+<div class="note"><strong>Dati sintetici.</strong> Tutti i dati sono simulati con l'aiuto di strumenti di intelligenza artificiale: nessun dato proviene da aziende reali.</div>
+
+<h2>I tre scenari</h2>
+<table>
+<thead><tr><th>Scenario</th><th>Quando conviene</th><th>Stato nel repository</th></tr></thead>
+<tbody>
+<tr><td><a href="guide/scenario_A_power_query.html">A &middot; Power Query + Excel</a></td><td>2&ndash;5 negozi, setup rapido, nessun costo aggiuntivo</td><td>Guida</td></tr>
+<tr><td><a href="guide/scenario_B_power_bi.html">B &middot; Power BI</a></td><td>3+ persone, 5+ negozi, management che accede in autonomia</td><td>Guida (file <code>.pbix</code> non incluso)</td></tr>
+<tr><td><a href="guide/scenario_C_python.html">C &middot; Python + n8n</a></td><td>Automazione completa, nessun costo di licenza</td><td>Codice funzionante e workflow importabile</td></tr>
+</tbody>
+</table>
+
+<h2>Approfondimenti</h2>
+<ul>
+<li><a href="report/relazione_tre_scenari.html">Relazione sui tre scenari, con piano d'azione</a></li>
+<li><a href="n8n/docs/guida_workflow_kpi_abbigliamento.html">Guida al workflow n8n</a></li>
+<li><a href="https://github.com/Auticad/analisi-kpi-abbigliamento">Codice sorgente su GitHub</a></li>
+</ul>
+
+<h2>Workflow n8n</h2>
+<p>16 nodi e 3 rami, eseguito ogni luned&igrave; alle 07:00.</p>
+<img src="n8n/docs/workflow_n8n_diagram.png" alt="Diagramma del workflow n8n" width="380">
+
+<p style="margin-top:2.5rem;color:#6a6a6a">Pietro Cammise &middot; Data &amp; BI Analyst &middot; Java &amp; AI Developer &middot; <a href="https://auticad.github.io/cv_cammise">CV</a> &middot; <a href="https://auticad.github.io/CV-Portfolio-Web/">Portfolio</a></p>
+</main>
+</body>
+</html>

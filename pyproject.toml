@@ -6,7 +6,7 @@ build-backend = "setuptools.backends.legacy:build"
 name = "analisi-kpi-abbigliamento"
 version = "1.1.0"
 description = "Analisi KPI per catena retail abbigliamento: 3 scenari (Power Query, Power BI, Python) con workflow n8n."
-authors = [{ name = "Pietro Cammise", email = "pcammise@gmail.com" }]
+authors = [{ name = "Pietro Cammise", email = "pietro_cam@hotmail.com" }]
 license = { text = "MIT" }
 readme = "README.md"
 requires-python = ">=3.9"

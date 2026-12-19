@@ -15,4 +15,4 @@ Uso da CLI:
 
 __version__ = "1.1.0"
 __author__  = "Pietro Cammise"
-__email__   = "pcammise@gmail.com"
+__email__   = "pietro_cam@hotmail.com"
