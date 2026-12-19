@@ -200,9 +200,9 @@ I 3 file xlsx replicano situazioni plausibili nel retail abbigliamento italiano 
 | Negozio           | Crisi specifica               | Periodo           | KPI più impattato                       |
 | ----------------- | ----------------------------- | ----------------- | --------------------------------------- |
 | A — Centro Milano | Eccesso stock, sconti forzati | Aprile → Dicembre | Margine: 52% → 35%; Rotazione: 10x → 4x |
-| B — Periferia CC  | Turnover personale senior     | Giugno → Dicembre | Ore: -32%; Fatt/Ora: 97 → 79 EUR        |
-| C — Outlet        | Margini cronici 12–19%        | Tutto l'anno      | Margine medio: 16,5%; Sconto: 38–48%    |
-| **Tutti**         | Calo conversion rate -15%     | Luglio → Dicembre | LFL: negativo su tutti e 3              |
+| B — Periferia CC  | Turnover personale senior     | Giugno → Dicembre | Ore: da 678 (gen-mag) a 450 (ago), -34%; LFL: -10% a dic |
+| C — Outlet        | Margini cronici 12–19%        | Tutto l'anno      | Margine medio: 16,6%; Sconto: 36–48%    |
+| **Tutti**         | LFL negativo (conversione stabile) | Giugno/Luglio → Dicembre | A e B da giugno, C da luglio       |
 
 ---
 
@@ -248,6 +248,18 @@ Il file `analisi_consolidata_YYYYMMDD.xlsx` contiene 5 fogli:
 
 ---
 
+### Esempio di output
+
+Estratti del file generato dallo script (dati sintetici). Il riepilogo mostra i negozi A e B; il file completo contiene anche il negozio C.
+
+![Riepilogo KPI mensili](docs/img/riepilogo-kpi-mensili.png)
+
+![Benchmark annuale dei negozi](docs/img/benchmark-annuale.png)
+
+I valori della colonna «Best practice» del benchmark sono riferimenti indicativi, non derivano da una fonte citata.
+
+---
+
 ## Soglie di allerta configurabili
 
 Definite nel dizionario `SOGLIE` in `analisi_kpi.py`:
@@ -271,6 +283,27 @@ pandas    >= 2.0.0    # manipolazione dati tabulari
 openpyxl  >= 3.1.0    # lettura/scrittura xlsx
 matplotlib >= 3.7.0   # generazione diagramma PNG (opzionale)
 ```
+
+---
+
+## Test
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest -q
+```
+
+I test (cartella `tests/`) verificano i totali per negozio, i KPI derivati, le soglie, la generazione del file con 5 fogli e che i testi di «Interventi Consigliati» siano calcolati dai dati e non scritti a mano. Sono eseguiti anche da GitHub Actions (`.github/workflows/tests.yml`) su Python 3.9 e 3.12.
+
+---
+
+## Limiti noti
+
+- I dati sono sintetici e generati con un assistente AI: i risultati mostrano il funzionamento degli strumenti, non fatti reali.
+- Nei file xlsx le note della colonna «Note Anomalie» sono testo di scenario, inserite a mano. Lo script le cita come «Nota del negozio» e non le usa come misure.
+- Nella nota di dicembre del negozio A compare una perdita stimata di 180.000 EUR che non è ricavabile dai dati.
+- «LFL % Medio» del benchmark è la media dei valori mensili, non il confronto sul totale annuo (A -5,5%, B -5,0%, C -1,8% sul totale).
+- La stima di 2 ore di lavoro manuale non è una misura.
 
 ---
 

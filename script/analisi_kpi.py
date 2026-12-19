@@ -151,6 +151,8 @@ def load_store(path, store_name):
         df.columns[14]: "Ore",
         df.columns[16]: "Resi_pct",
     }
+    if len(df.columns) > 17:
+        col_map[df.columns[17]] = "Note"
     df = df.rename(columns=col_map)
 
     # Calcola KPI derivati
@@ -471,6 +473,116 @@ def sheet_trend(wb, df_all):
     ws.freeze_panes = "B3"
     return ws
 
+# ── INTERVENTI: TESTI CALCOLATI DAI DATI ─────────────────────────────────────
+def _eur(x):
+    return f"{x:,.0f}".replace(",", ".")
+
+def _pct(x, dec=1):
+    return f"{x * 100:.{dec}f}%".replace(".", ",")
+
+def _spct(x, dec=0):
+    """Variazione percentuale con segno esplicito."""
+    return ("+" if x > 0 else "") + _pct(x, dec)
+
+def _num(x, dec=1):
+    return f"{x:.{dec}f}".replace(".", ",")
+
+def _mese(df, idx):
+    return str(df.loc[idx, "Mese"])[:3].lower()
+
+def _nota(df, prefisso):
+    """Nota testuale del negozio per il mese indicato (colonna Note Anomalie), se presente."""
+    if "Note" not in df.columns:
+        return ""
+    riga = df[df["Mese"].astype(str).str.lower().str.startswith(prefisso)]
+    if riga.empty or not isinstance(riga.iloc[0]["Note"], str):
+        return ""
+    return f' Nota del negozio ({prefisso[:3]}): "{riga.iloc[0]["Note"]}"'
+
+def _primo_negativo(df):
+    neg = df[df["LFL_pct"] < 0]
+    return _mese(df, neg.index[0]) if not neg.empty else "-"
+
+def costruisci_interventi(df_all):
+    """Elenco (negozio, problema, azione, priorita). Ogni cifra e' calcolata dai dati."""
+    out = []
+    s = SOGLIE
+    negozi = {str(n): g.reset_index(drop=True) for n, g in df_all.groupby("Negozio", sort=False)}
+
+    def trova(lettera):
+        for nome, g in negozi.items():
+            if nome.startswith(f"Negozio {lettera}"):
+                return nome, g
+        return None, None
+
+    nome, g = trova("A")
+    if g is not None:
+        i_max, i_rmin, i_mmin, i_smax = g["Stock"].idxmax(), g["Rotazione"].idxmin(), g["Margine_pct"].idxmin(), g["Sconto_pct"].idxmax()
+        out.append((nome,
+            f"STOCK: giacenza da {_eur(g.loc[0,'Stock'])} EUR (gen) a {_eur(g.loc[i_max,'Stock'])} EUR ({_mese(g,i_max)}), "
+            f"{_spct(g.loc[i_max,'Stock']/g.loc[0,'Stock']-1)}. Rotazione da {_num(g.loc[0,'Rotazione'])}x (gen) a "
+            f"{_num(g.loc[i_rmin,'Rotazione'])}x ({_mese(g,i_rmin)}); media annua {_num(g['Rotazione'].mean())}x.",
+            "1. Campagna saldi mirati sulle categorie a lenta rotazione\n2. Blocco ordini nuova collezione fino a smaltimento\n3. Trasferimento stock verso negozi con rotazione piu alta\n4. Revisione OTB (Open-To-Buy) per stagione successiva","ALTA"))
+        out.append((nome,
+            f"MARGINE: da {_pct(g.loc[0,'Margine_pct'],0)} (gen) a {_pct(g.loc[i_mmin,'Margine_pct'],0)} ({_mese(g,i_mmin)}). "
+            f"Sconto massimo {_pct(g.loc[i_smax,'Sconto_pct'],0)} ({_mese(g,i_smax)}).",
+            "1. Analisi SKU per SKU degli articoli scontati\n2. Definire prezzo minimo di vendita per categoria\n3. Costruire pricing ladder chiaro (no sconto casuale)","MEDIA"))
+        i_cmin = g["Conv_pct"].idxmin()
+        conv_txt = ("nessuna soglia violata" if g["Conv_pct"].min() >= s["conv_min"] else "soglia violata")
+        out.append((nome,
+            f"LFL: {_pct(g.iloc[-1]['LFL_pct'])} a {_mese(g,len(g)-1)}, negativo da {_primo_negativo(g)}. "
+            f"Conversione minima {_pct(g.loc[i_cmin,'Conv_pct'])} ({_mese(g,i_cmin)}): {conv_txt}.",
+            "1. Revisione visual merchandising e layout negozio\n2. Azione clienteling su top customers\n3. Analisi orari peak traffic per ottimizzare presidio staff","MEDIA"))
+
+    nome, g = trova("B")
+    if g is not None:
+        base = g.loc[:4, "Ore"].mean()
+        i_omin = g["Ore"].idxmin()
+        out.append((nome,
+            f"PERSONALE: ore da {_num(base,0)} (media gen-mag) a {_eur(g.loc[i_omin,'Ore'])} ({_mese(g,i_omin)}), "
+            f"{_pct(g.loc[i_omin,'Ore']/base-1,0)}.{_nota(g,'giu')}",
+            "1. Piano di retention urgente: analisi gap salariale\n2. Cross-training per coprire assenze\n3. Revisione turni su base dati traffic (non distribuzione uniforme)\n4. KPI individuali per rilevare cali produttivita precoce","ALTA"))
+        sotto = g[g["Fatt_ora"] < s["fatt_ora_min"]]
+        elenco = ", ".join(f"{_mese(g,i)} ({_num(v)})" for i, v in sotto["Fatt_ora"].items()) or "nessun mese"
+        out.append((nome,
+            f"PRODUTTIVITA: fatturato/ora sotto la soglia di {_eur(s['fatt_ora_min'])} EUR in: {elenco}. "
+            f"Da giu la media sale a {_num(g.loc[5:,'Fatt_ora'].mean())} EUR perche le ore calano piu del fatturato.",
+            "1. Formazione tecnica prodotto per nuovi assunti\n2. Script vendita standard per gestione obiezioni\n3. Obiettivo minimo fatturato/ora: 100 EUR","MEDIA"))
+        gap = (g.loc[5:, "Fatturato_PY"] - g.loc[5:, "Fatturato"]).sum()
+        out.append((nome,
+            f"LFL: {_pct(g.iloc[-2]['LFL_pct'],0)} a nov, {_pct(g.iloc[-1]['LFL_pct'],0)} a dic. "
+            f"Mancato fatturato da giu a dic rispetto all'anno precedente: {_eur(gap)} EUR.",
+            "1. Piano recupero H1 2026: obiettivo LFL >= 0%\n2. Evento in-store fidelizzazione clienti storici\n3. Monitoraggio settimanale (non mensile) finche LFL non torna positivo","MEDIA"))
+
+    nome, g = trova("C")
+    if g is not None:
+        i_smax, i_max = g["Sconto_pct"].idxmax(), g["Stock"].idxmax()
+        out.append((nome,
+            f"MARGINE: tra {_pct(g['Margine_pct'].min(),0)} e {_pct(g['Margine_pct'].max(),0)} in tutto l'anno "
+            f"(media {_pct(g['Margine_pct'].mean())}); soglia minima {_pct(s['margine_min'],0)}. "
+            f"Sconto fino a {_pct(g.loc[i_smax,'Sconto_pct'],0)} ({_mese(g,i_smax)}).",
+            "1. Revisione urgente politica sconti: tetto massimo 30%\n2. Introduzione fascia prodotto premium (meno sconto, piu margine)\n3. Rinegoziazione condizioni di acquisto con fornitori\n4. Valutare riposizionamento parziale del negozio","CRITICA"))
+        out.append((nome,
+            f"STOCK: da {_eur(g.loc[0,'Stock'])} EUR (gen) a {_eur(g.loc[i_max,'Stock'])} EUR ({_mese(g,i_max)}), "
+            f"{_spct(g.loc[i_max,'Stock']/g.loc[0,'Stock']-1)}; rotazione media {_num(g['Rotazione'].mean())}x.{_nota(g,'apr')}",
+            "1. ABC analysis del catalogo: eliminare la coda C\n2. Selezione in acquisto basata su sell-through storico\n3. Target sell-through >= 75% entro fine stagione","ALTA"))
+        i_lmin = g["LFL_pct"].idxmin()
+        out.append((nome,
+            f"LFL: negativo da {_primo_negativo(g)}, minimo {_pct(g.loc[i_lmin,'LFL_pct'])} ({_mese(g,i_lmin)}).{_nota(g,'ott')}",
+            "1. Differenziare offerta vs online: esperienza, servizio, unicita\n2. Click & collect o ritiro in negozio se gestionale lo supporta\n3. Analisi sovrapposizione assortimento con principali e-tailer","MEDIA"))
+
+    if len(negozi) > 1:
+        dettaglio = ", ".join(f"{n.split(' - ')[0].replace('Negozio ','')} da {_primo_negativo(g)}" for n, g in negozi.items())
+        out.append(("TUTTI I NEGOZI",
+            f"CRISI COMUNE: LFL negativo in tutti e {len(negozi)} i negozi ({dettaglio}).",
+            "1. Task force condivisa sui best practice tra negozi\n2. Identificare il negozio con recovery piu rapido e replicare il modello\n3. Revisione piano commerciale Q4 prima della chiusura anno","ALTA"))
+        conv = df_all.loc[df_all["Conv_pct"].idxmin()]
+        stato = "nessuna soglia violata" if df_all["Conv_pct"].min() >= s["conv_min"] else "soglia violata"
+        out.append(("TUTTI I NEGOZI",
+            f"CONVERSIONE: minimo della rete {_pct(conv['Conv_pct'])} ({conv['Negozio']}, {str(conv['Mese'])[:3].lower()}): {stato}.",
+            "1. Mantenere il monitoraggio mensile\n2. Analizzare i dati dei contapersone se la conversione scende sotto soglia","BASSA"))
+    return out
+
 # ── SHEET: INTERVENTI CONSIGLIATI ────────────────────────────────────────────
 def sheet_interventi(wb, df_all):
     ws = wb.create_sheet("Interventi Consigliati")
@@ -487,32 +599,9 @@ def sheet_interventi(wb, df_all):
     hdr(ws,2,1,"Negozio"); hdr(ws,2,2,"Problema Rilevato")
     hdr(ws,2,3,"Azione Consigliata"); hdr(ws,2,4,"Priorita")
 
-    interventi = [
-        ("Negozio A - Centro","STOCK: eccesso giacenze (+109% vs gen). Rotazione media 5.3x vs target 6x.",
-         "1. Campagna saldi mirati sulle categorie a lenta rotazione\n2. Blocco ordini nuova collezione fino a smaltimento\n3. Trasferimento stock verso negozi con rotazione piu alta\n4. Revisione OTB (Open-To-Buy) per stagione successiva","ALTA"),
-        ("Negozio A - Centro","MARGINE: da 53% (gen) a 35% (ago). Sconti medi 35% in estate.",
-         "1. Analisi SKU per SKU degli articoli scontati\n2. Definire prezzo minimo di vendita per categoria\n3. Costruire pricing ladder chiaro (no sconto casuale)","MEDIA"),
-        ("Negozio A - Centro","LFL: -9.2% in dic, tendenza negativa da giu. Tasso conv. -15% vs H1.",
-         "1. Revisione visual merchandising e layout negozio\n2. Azione clienteling su top customers\n3. Analisi orari peak traffic per ottimizzare presidio staff","MEDIA"),
-        ("Negozio B - Periferia","PERSONALE: 2 dimissioni senior a giu. Ore -26% vs media gen-mag.",
-         "1. Piano di retention urgente: analisi gap salariale\n2. Cross-training per coprire assenze\n3. Revisione turni su base dati traffic (non distribuzione uniforme)\n4. KPI individuali per rilevare cali produttivita precoce","ALTA"),
-        ("Negozio B - Periferia","PRODUTTIVITA: fatturato/ora scende da 89 (giu) a 79 EUR (ago). Min annuo.",
-         "1. Formazione tecnica prodotto per nuovi assunti\n2. Script vendita standard per gestione obiezioni\n3. Obiettivo minimo fatturato/ora: 100 EUR","ALTA"),
-        ("Negozio B - Periferia","LFL: -13% in nov-dic. Gap cumulativo stimato da giu: 70K EUR.",
-         "1. Piano recupero H1 2026: obiettivo LFL >= 0%\n2. Evento in-store fidelizzazione clienti storici\n3. Monitoraggio settimanale (non mensile) finche LFL non torna positivo","MEDIA"),
-        ("Negozio C - Outlet","MARGINE: cronico 12-19% tutto l anno. Soglia minima sostenibile: 25%.",
-         "1. Revisione urgente politica sconti: tetto massimo 30%\n2. Introduzione fascia prodotto premium (meno sconto, piu margine)\n3. Rinegoziazione condizioni di acquisto con fornitori\n4. Valutare riposizionamento parziale del negozio","CRITICA"),
-        ("Negozio C - Outlet","MIX PRODOTTO: 70% articoli a lenta rotazione. Stock cresce a 115K EUR (ago).",
-         "1. ABC analysis del catalogo: eliminare la coda C\n2. Selezione in acquisto basata su sell-through storico\n3. Target sell-through >= 75% entro fine stagione","ALTA"),
-        ("Negozio C - Outlet","LFL: negativo da lug, -8.9% in set. Concorrenza e-commerce cresce.",
-         "1. Differenziare offerta vs online: esperienza, servizio, unicita\n2. Click & collect o ritiro in negozio se gestionale lo supporta\n3. Analisi sovrapposizione assortimento con principali e-tailer","MEDIA"),
-        ("TUTTI I NEGOZI","CRISI COMUNE: conversion rate -15% vs H1 da ago. Traffico in calo.",
-         "1. Analisi dettaglio traffico per fascia oraria (dati da contapersone)\n2. Valutare campagne locali per generazione traffico (social, eventi)\n3. Ottimizzare presidio nelle fasce ad alto potenziale","ALTA"),
-        ("TUTTI I NEGOZI","CRISI COMUNE: LFL negativo da lug in tutti e 3 i negozi.",
-         "1. Task force condivisa sui best practice tra negozi\n2. Identificare il negozio con recovery piu rapido e replicare il modello\n3. Revisione piano commerciale Q4 prima della chiusura anno","ALTA"),
-    ]
+    interventi = costruisci_interventi(df_all)
 
-    prio_bg = {"CRITICA": C_CRIT, "ALTA": C_ALERT, "MEDIA": C_WARN}
+    prio_bg = {"CRITICA": C_CRIT, "ALTA": C_ALERT, "MEDIA": C_WARN, "BASSA": C_OK}
 
     for ri,(neg,prob,azione,prio) in enumerate(interventi):
         er = ri + 3

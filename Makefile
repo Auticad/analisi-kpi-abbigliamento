@@ -43,6 +43,10 @@ check:
 lint:
 	@command -v ruff &>/dev/null && ruff check $(SCRIPT) || echo "ruff non installato — esegui: pip install ruff"
 
+## test: esegue i test (richiede: pip install -r requirements-dev.txt)
+test:
+	$(PYTHON) -m pip install --quiet -r requirements-dev.txt && $(PYTHON) -m pytest -q
+
 ## freeze: aggiorna requirements.txt con le versioni esatte installate
 freeze:
 	$(PIP) freeze > requirements.txt
