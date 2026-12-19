@@ -444,6 +444,9 @@ def sheet_trend(wb, df_all):
     chart.y_axis.title = "EUR"
     chart.x_axis.title = "Mese"
     chart.width = 22; chart.height = 14
+    chart.x_axis.delete = False  # openpyxl >= 3.1 nasconde gli assi di default
+    chart.y_axis.delete = False
+    chart.legend.position = "b"
     cats = Reference(ws, min_col=2, min_row=3, max_row=14)
     for si in range(len(stores)):
         data_ref = Reference(ws, min_col=si+3, min_row=2, max_row=14)

@@ -151,3 +151,17 @@ def test_script_produce_il_file_con_cinque_fogli(tmp_path):
     assert res.returncode == 0, res.stderr
     assert "OUTPUT_FILE=" in res.stdout and "OUTPUT_BASENAME=analisi_test.xlsx" in res.stdout
     assert openpyxl.load_workbook(out).sheetnames == FOGLI_ATTESI
+
+
+def test_grafico_trend_ha_assi_visibili(tmp_path):
+    out = tmp_path / "grafico.xlsx"
+    subprocess.run(
+        [sys.executable, os.path.join(ROOT, "script", "analisi_kpi.py"), "--output", str(out)],
+        check=True,
+        capture_output=True,
+        cwd=ROOT,
+    )
+    grafici = openpyxl.load_workbook(out)["Trend Mensile"]._charts
+    assert grafici, "nessun grafico nel foglio Trend Mensile"
+    for g in grafici:
+        assert g.x_axis.delete is False and g.y_axis.delete is False

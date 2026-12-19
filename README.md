@@ -250,11 +250,17 @@ Il file `analisi_consolidata_YYYYMMDD.xlsx` contiene 5 fogli:
 
 ### Esempio di output
 
-Estratti del file generato dallo script (dati sintetici). Il riepilogo mostra i negozi A e B; il file completo contiene anche il negozio C.
+Estratti del file generato dallo script (dati sintetici).
 
 ![Riepilogo KPI mensili](docs/img/riepilogo-kpi-mensili.png)
 
 ![Benchmark annuale dei negozi](docs/img/benchmark-annuale.png)
+
+![Anomalie e allerte](docs/img/anomalie.png)
+
+![Piano di intervento](docs/img/piano-di-intervento.png)
+
+Il testo di ogni intervento è calcolato dai dati; le citazioni tra virgolette sono note del negozio presenti nel file di input.
 
 I valori della colonna «Best practice» del benchmark sono riferimenti indicativi, non derivano da una fonte citata.
 
