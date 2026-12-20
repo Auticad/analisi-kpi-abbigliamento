@@ -1,0 +1,13 @@
+mese,fatturato,fatturato_py,scontrini,ingressi,upt,sconto,margine,stock,ore,resi,stato,nota
+Gennaio,75000,72000,1650,5500,2.8,0.38,0.18,92000,820,0.015,specifica,Margine 18%: sotto soglia minima (25%). Sconto cronico 38%.
+Febbraio,68000,66000,1500,5000,2.75,0.4,0.17,96000,780,0.012,specifica,Margine 17%. Modello outlet regge solo su volumi elevati.
+Marzo,88000,84000,1940,6200,2.85,0.36,0.19,98000,860,0.01,specifica,Margine 19%. Mix prodotto non migliora a primavera.
+Aprile,92000,88000,2050,6500,2.9,0.37,0.18,102000,900,0.012,specifica,Margine 18%. 70% articoli a rotazione lenta nel mix.
+Maggio,85000,82000,1890,6200,2.82,0.38,0.18,105000,880,0.014,specifica,Margine 18%. Stock cresce nonostante buon volume scontrini.
+Giugno,78000,78000,1730,5800,2.78,0.4,0.17,108000,860,0.016,specifica,LFL piatto. Margine 17%: ogni EUR fatturato genera 0.17 EUR margine.
+Luglio,90000,95000,2000,6500,2.88,0.45,0.14,112000,880,0.018,combinata,LFL -5.3% | Saldi: sconto 45% | Margine 14% - SOTTO SOGLIA CRITICA
+Agosto,95000,102000,2100,7000,2.9,0.48,0.12,115000,900,0.02,combinata,LFL -6.9% | Sconto 48% per smaltire estate | Margine 12% CRITICO
+Settembre,82000,90000,1820,6000,2.8,0.4,0.17,110000,860,0.018,combinata,LFL -8.9% | Ripresa stagionale soffocata da margini compressi.
+Ottobre,78000,85000,1730,5800,2.75,0.38,0.18,108000,840,0.015,combinata,LFL -8.2% | Autunno: ecommerce pesa sul traffico outlet.
+Novembre,75000,80000,1670,5500,2.72,0.4,0.16,105000,820,0.014,combinata,"LFL -6.3% | Black Friday: volumi si, margini no."
+Dicembre,80000,82000,1780,6000,2.8,0.42,0.15,98000,850,0.016,combinata,LFL -2.4% | Anno: margine medio 16.6% - insostenibile lungo termine

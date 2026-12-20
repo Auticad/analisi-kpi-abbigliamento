@@ -1,0 +1,44 @@
+{
+  "a": {
+    "file": "Negozio_A_Centro.xlsx",
+    "titolo_foglio": "NEGOZIO A - Centro Milano",
+    "titolo": "KPI MENSILI 2025 - NEGOZIO A - Centro Milano",
+    "info": {
+      "negozio": "NEGOZIO A - Centro Milano",
+      "crisi_specifica": "Crisi stock: eccesso giacenze, rotazione lenta, sconti forzati",
+      "periodo_crisi_specifica": "Aprile - Dicembre 2025",
+      "crisi_comune": "LFL negativo su tutti i negozi (conversione stabile)",
+      "periodo_crisi_comune": "Giugno/Luglio - Dicembre 2025",
+      "periodo_dati": "Gennaio - Dicembre 2025",
+      "valuta": "Euro (EUR)"
+    }
+  },
+  "b": {
+    "file": "Negozio_B_Periferia.xlsx",
+    "titolo_foglio": "NEGOZIO B - Periferia CC",
+    "titolo": "KPI MENSILI 2025 - NEGOZIO B - Periferia CC",
+    "info": {
+      "negozio": "NEGOZIO B - Periferia CC",
+      "crisi_specifica": "Crisi personale: turnover, ore insufficienti, servizio in calo",
+      "periodo_crisi_specifica": "Giugno - Dicembre 2025",
+      "crisi_comune": "LFL negativo su tutti i negozi (conversione stabile)",
+      "periodo_crisi_comune": "Giugno/Luglio - Dicembre 2025",
+      "periodo_dati": "Gennaio - Dicembre 2025",
+      "valuta": "Euro (EUR)"
+    }
+  },
+  "c": {
+    "file": "Negozio_C_Outlet.xlsx",
+    "titolo_foglio": "NEGOZIO C - Outlet",
+    "titolo": "KPI MENSILI 2025 - NEGOZIO C - Outlet",
+    "info": {
+      "negozio": "NEGOZIO C - Outlet",
+      "crisi_specifica": "Crisi margini cronica: sconto 38-48%, margine lordo 12-19%",
+      "periodo_crisi_specifica": "Tutto il 2025 (picco lug-ago)",
+      "crisi_comune": "LFL negativo su tutti i negozi (conversione stabile)",
+      "periodo_crisi_comune": "Giugno/Luglio - Dicembre 2025",
+      "periodo_dati": "Gennaio - Dicembre 2025",
+      "valuta": "Euro (EUR)"
+    }
+  }
+}

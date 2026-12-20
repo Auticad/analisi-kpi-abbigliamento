@@ -1,0 +1,13 @@
+mese,fatturato,fatturato_py,scontrini,ingressi,upt,sconto,margine,stock,ore,resi,stato,nota
+Gennaio,72000,70000,580,3200,1.85,0.12,0.52,82000,380,0.032,normale,
+Febbraio,68000,65000,520,2900,1.8,0.14,0.51,88000,360,0.028,normale,
+Marzo,95000,90000,720,3800,1.92,0.1,0.53,95000,420,0.025,normale,
+Aprile,105000,102000,800,4100,2,0.18,0.48,115000,440,0.03,specifica,CRISI STOCK: eccesso giacenze (+40% vs gen). Sconti forzati SS25.
+Maggio,98000,98000,750,4000,1.95,0.22,0.45,130000,430,0.035,specifica,STOCK CRITICO: giacenze +59% vs gen. Margine eroso da promozioni.
+Giugno,78000,82000,600,3500,1.88,0.28,0.42,148000,400,0.04,specifica,LFL -4.9%. Stock +80% vs gen. Sconti 28% - saldi anticipati.
+Luglio,62000,72000,480,3000,1.82,0.32,0.38,165000,380,0.045,combinata,LFL -13.9% | Stock doppio vs gen | Margine 38% - CRISI COMBINATA
+Agosto,58000,68000,440,2800,1.78,0.35,0.35,172000,360,0.05,combinata,LFL -14.7% | Stock massimo annuo | Sconto 35% insostenibile
+Settembre,85000,98000,640,3600,1.9,0.25,0.4,158000,420,0.042,combinata,LFL -13.3% | Ripresa debole: nuova coll. su stock invenduto
+Ottobre,108000,120000,820,4300,1.95,0.2,0.43,145000,450,0.038,combinata,LFL -10.0% | Stock in riduzione ma ancora +77% vs gen
+Novembre,115000,128000,870,4500,2,0.18,0.44,132000,460,0.035,combinata,LFL -10.2% | Black Friday: volumi ok ma margini compressi
+Dicembre,138000,152000,1050,5200,2.1,0.22,0.46,118000,510,0.032,combinata,LFL -9.2% | Smaltimento stock finale - perdita stimata -180K EUR

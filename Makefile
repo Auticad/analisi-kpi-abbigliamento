@@ -10,7 +10,7 @@ VENV       = .venv
 
 .DEFAULT_GOAL := help
 
-.PHONY: help setup run clean lint test freeze check
+.PHONY: help setup run genera-dati clean lint test freeze check
 
 ## help: mostra questo messaggio
 help:
@@ -28,6 +28,10 @@ setup:
 ## run: esegue lo script di analisi (genera analisi_consolidata_YYYYMMDD.xlsx)
 run:
 	$(PYTHON) $(SCRIPT)
+
+## genera-dati: rigenera i tre xlsx dei negozi da dati/parametri/ (dati sintetici)
+genera-dati:
+	$(PYTHON) script/genera_dati.py
 
 ## run-output: esegue passando un percorso di output specifico
 ## Uso: make run-output FILE=dati/analisi_test.xlsx

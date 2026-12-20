@@ -40,11 +40,17 @@ analisi-kpi-abbigliamento/
 │   ├── Negozio_A_Centro.xlsx       # Simulazione: crisi stock da aprile
 │   ├── Negozio_B_Periferia.xlsx    # Simulazione: crisi personale da giugno
 │   ├── Negozio_C_Outlet.xlsx       # Simulazione: crisi margini cronica
-│   └── analisi_consolidata.xlsx    # Esempio di output (lo script lo genera con data nel nome)
+│   ├── analisi_consolidata.xlsx    # Esempio di output (lo script lo genera con data nel nome)
+│   └── parametri/                  # Tabelle da cui si rigenerano i tre xlsx dei negozi
+│       ├── negozio_a.csv · negozio_b.csv · negozio_c.csv   # 12 mesi di dati di input
+│       └── negozi.json             # Titoli e scheda INFO di ogni negozio
 │
 ├── script/
 │   ├── __init__.py
-│   └── analisi_kpi.py              # Script principale Python
+│   ├── analisi_kpi.py              # Script principale Python
+│   └── genera_dati.py              # Rigenera i tre xlsx dei negozi dalle tabelle in dati/parametri/
+│
+├── tests/                          # Test pytest (analisi + riproducibilità dei dati)
 │
 ├── guide/                          # Guide HTML per ogni scenario
 │   ├── scenario_A_power_query.html
@@ -74,6 +80,23 @@ analisi-kpi-abbigliamento/
 ├── requirements.txt
 └── setup.sh · setup.ps1 · setup.bat
 ```
+
+---
+
+## Dati sintetici riproducibili
+
+I tre file dei negozi non sono dati reali: sono costruiti a tavolino per mostrare tre crisi diverse. Per renderli verificabili e modificabili, i valori di input (fatturato, scontrini, ingressi, UPT, sconto, margine, stock, ore, resi e la nota di ogni mese) sono salvati in tabelle leggibili in `dati/parametri/`. Lo script `script/genera_dati.py` le trasforma negli xlsx, aggiungendo formule, totali, legenda, formattazione e scheda INFO.
+
+```bash
+python script/genera_dati.py                       # riscrive i tre file in dati/
+python script/genera_dati.py --output-dir /tmp/x   # scrive in un'altra cartella
+python script/genera_dati.py --no-ricalcolo        # non ricalcola le formule con LibreOffice
+```
+
+- Per cambiare uno scenario basta modificare il CSV del negozio e rigenerare.
+- Se LibreOffice è installato le formule vengono ricalcolate, così i file contengono anche i valori e si leggono con pandas senza aprirli in Excel. Senza LibreOffice Excel le calcola all'apertura.
+- Un test (`tests/test_genera_dati.py`) rigenera i file e li confronta cella per cella con quelli in `dati/`: valori, formule, formati, colori, bordi, larghezze. Se si modifica un xlsx a mano senza aggiornare la tabella, il test fallisce.
+- La colonna `stato` del CSV (`normale`, `specifica`, `combinata`) decide il colore della riga.
 
 ---
 
@@ -157,6 +180,8 @@ make run
 make help         # Lista tutti i comandi disponibili
 make setup        # Crea venv e installa dipendenze
 make run          # Esegue l'analisi
+make genera-dati  # Rigenera i tre xlsx dei negozi da dati/parametri/
+make test         # Esegue i test
 make check        # Verifica dipendenze e file xlsx sorgente
 make clean        # Rimuove __pycache__ e file temporanei
 make clean-output # Rimuove i file analisi_consolidata_*.xlsx
@@ -301,7 +326,7 @@ pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-I test (cartella `tests/`) verificano i totali per negozio, i KPI derivati, le soglie, la generazione del file con 5 fogli e che i testi di «Interventi Consigliati» siano calcolati dai dati e non scritti a mano. Sono eseguiti anche da GitHub Actions (`.github/workflows/tests.yml`) su Python 3.9 e 3.12.
+I test (cartella `tests/`) verificano i totali per negozio, i KPI derivati, le soglie, la generazione del file con 5 fogli che i testi di «Interventi Consigliati» siano calcolati dai dati e non scritti a mano e che i tre xlsx dei negozi coincidano con quelli rigenerati da `dati/parametri/`. Sono eseguiti anche da GitHub Actions (`.github/workflows/tests.yml`) su Python 3.9 e 3.12.
 
 ---
 

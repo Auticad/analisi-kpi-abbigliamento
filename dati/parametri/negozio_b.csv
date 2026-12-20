@@ -1,0 +1,13 @@
+mese,fatturato,fatturato_py,scontrini,ingressi,upt,sconto,margine,stock,ore,resi,stato,nota
+Gennaio,58000,55000,870,3500,2.1,0.15,0.46,65000,650,0.02,normale,
+Febbraio,52000,50000,780,3200,2.05,0.16,0.45,68000,620,0.018,normale,
+Marzo,72000,68000,1080,4000,2.15,0.12,0.47,72000,700,0.015,normale,
+Aprile,78000,74000,1170,4200,2.2,0.14,0.46,76000,720,0.018,normale,
+Maggio,70000,68000,1050,4000,2.12,0.15,0.46,75000,700,0.02,normale,
+Giugno,62000,65000,930,3700,2.05,0.18,0.44,73000,520,0.025,specifica,CRISI PERSONALE: 2 dimissioni senior. Ore -23% vs media gen-mag. LFL -4.6%.
+Luglio,60000,66000,900,3600,2,0.2,0.43,71000,480,0.028,combinata,LFL -9.1% | Ore -29% vs media gen-mag. Turni scoperti sabato.
+Agosto,55000,62000,825,3400,1.95,0.22,0.42,70000,450,0.032,combinata,LFL -11.3% | Nuovo assunto non formato: resi in aumento.
+Settembre,62000,72000,930,3800,2.02,0.18,0.44,73000,480,0.028,combinata,"LFL -13.9% | Personale stabilizzato, non a pieno regime."
+Ottobre,75000,85000,1125,4100,2.08,0.15,0.45,78000,650,0.025,combinata,LFL -11.8% | Recupero parziale. Gap vs PY ancora visibile.
+Novembre,80000,92000,1200,4300,2.1,0.16,0.44,80000,680,0.022,combinata,LFL -13.0% | Mancato fatturato cumulativo da giu: circa 48K EUR (giu-nov)
+Dicembre,88000,98000,1320,5000,2.15,0.18,0.45,78000,720,0.02,combinata,LFL -10.2% | Anno chiuso -5% su PY - piena capacita non recuperata
