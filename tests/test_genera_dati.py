@@ -143,3 +143,40 @@ def test_con_libreoffice_i_valori_calcolati_coincidono_con_gli_originali(tmp_pat
                 va, vb = a.cell(riga, col).value, b.cell(riga, col).value
                 if isinstance(va, (int, float)):
                     assert vb == pytest.approx(va, rel=1e-9), f"{nome} {a.cell(riga, col).coordinate}"
+
+
+# --- colori delle righe: la regola dipende da stato e margine ---------------------------------
+
+ARANCIO, GIALLO, ROSSO = "FFFFE0CC", "FFFFF2CC", "FFFFCCCC"
+
+
+@pytest.mark.parametrize("stato, margine, atteso", [
+    ("normale", 0.50, None),        # nessuna crisi: sfondo a righe alterne
+    ("specifica", 0.18, ARANCIO),   # crisi specifica del negozio
+    ("combinata", 0.43, GIALLO),    # crisi comune (LFL negativo), margine sano
+    ("combinata", 0.14, ROSSO),     # margine sotto il 15%: crisi grave
+    ("specifica", 0.12, ROSSO),     # la soglia di margine vince sullo stato
+    ("combinata", 0.15, GIALLO),    # a 15% esatto non e' ancora grave
+    ("normale", 0.10, ROSSO),
+])
+def test_colore_riga_segue_stato_e_margine(stato, margine, atteso):
+    assert g.colore_riga(stato, margine) == atteso
+
+
+def _colori_righe(percorso):
+    ws = openpyxl.load_workbook(percorso).worksheets[0]
+    return {ws.cell(r, 1).value: ws.cell(r, 1).fill.fgColor.rgb for r in range(3, 15)}
+
+
+def test_il_rosso_compare_solo_dove_il_margine_e_sotto_il_15_per_cento(rigenerati):
+    for nome, chiave in zip(FILE_NEGOZI, g.NEGOZI):
+        margini = {r["mese"]: r["margine"] for r in g.leggi_parametri(chiave)}
+        rossi = {m for m, rgb in _colori_righe(os.path.join(str(rigenerati), nome)).items() if rgb == ROSSO}
+        assert rossi == {m for m, v in margini.items() if v < 0.15}, nome
+
+
+def test_negozi_a_e_b_non_hanno_righe_rosse_e_hanno_giallo_da_luglio(rigenerati):
+    for nome in FILE_NEGOZI[:2]:
+        colori = _colori_righe(os.path.join(str(rigenerati), nome))
+        assert ROSSO not in colori.values(), nome
+        assert [colori[m] for m in ("Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre")] == [GIALLO] * 6

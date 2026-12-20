@@ -44,7 +44,11 @@ INPUT = {
     11: "sconto", 12: "margine", 13: "stock", 15: "ore", 17: "resi",
 }
 
-COLORI_STATO = {"specifica": "FFFFE0CC", "combinata": "FFFFCCCC"}
+# sfondo dei mesi in crisi (come nella legenda del foglio): arancio = crisi specifica del negozio,
+# giallo = crisi comune (LFL negativo su tutti i negozi), rosso = crisi grave (margine < 15%)
+COLORI_STATO = {"specifica": "FFFFE0CC", "combinata": "FFFFF2CC"}
+COLORE_CRISI_GRAVE = "FFFFCCCC"
+SOGLIA_MARGINE_GRAVE = 0.15
 ZEBRA = ("FFEDF2FA", "FFFFFFFF")  # righe dispari, righe pari
 BLU_SCURO = "FF1F3864"
 GRIGIO = "FFBFBFBF"
@@ -76,6 +80,16 @@ _BORDO = Border(left=_lato, right=_lato, top=_lato, bottom=_lato)
 
 def _fill(rgb):
     return PatternFill("solid", fgColor=rgb)
+
+
+def colore_riga(stato, margine):
+    """Sfondo di un mese: rosso se il margine e' sotto soglia, altrimenti in base allo stato.
+
+    Restituisce None per i mesi normali (si usano allora le righe alterne).
+    """
+    if margine < SOGLIA_MARGINE_GRAVE:
+        return COLORE_CRISI_GRAVE
+    return COLORI_STATO.get(stato)
 
 
 def _numero(testo):
@@ -132,7 +146,7 @@ def _foglio_kpi(ws, meta, righe):
     # dati
     for i, r in enumerate(righe):
         riga = 3 + i
-        colore = COLORI_STATO.get(r["stato"]) or ZEBRA[0 if riga % 2 == 1 else 1]
+        colore = colore_riga(r["stato"], r["margine"]) or ZEBRA[0 if riga % 2 == 1 else 1]
         valori = {1: r["mese"], 4: f"=(B{riga}-C{riga})/C{riga}", 7: f"=E{riga}/F{riga}",
                   8: f"=B{riga}/E{riga}", 10: f"=H{riga}/I{riga}", 14: f"=B{riga}*12/M{riga}",
                   16: f"=B{riga}/O{riga}", 18: r["nota"] or None}
