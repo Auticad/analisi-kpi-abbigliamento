@@ -70,7 +70,7 @@
 
 <div class="intro-box">
   <h2>Sintesi</h2>
-  <p>Power BI Desktop legge i 3 file xlsx, li consolida nel modello dati, calcola le misure DAX e produce report pubblicabili online. Il risultato è una dashboard interattiva condivisibile via URL con qualsiasi stakeholder, senza che debbano avere Excel o Python.</p>
+  <p>Power BI Desktop legge i 3 file xlsx, li consolida nel modello dati, calcola le misure DAX e produce report pubblicabili online. Nel repository c'è il file finito (<code>powerbi/Analisi_KPI_Abbigliamento.pbix</code>, 4 pagine) e i sorgenti per rifarlo. Il risultato è una dashboard interattiva condivisibile via URL con qualsiasi stakeholder, senza che debbano avere Excel o Python.</p>
   <p style="margin-top:8px"><strong>Prerequisiti:</strong> Power BI Desktop (gratuito) · Power BI Service per la condivisione (richiede licenza Pro o Premium Per User, ~10 EUR/mese). I file xlsx devono essere accessibili da una cartella locale, OneDrive o SharePoint.</p>
 </div>
 
@@ -90,237 +90,211 @@
 
 <h2 class="section" id="connessione">1. Connessione e importazione dati</h2>
 <div class="card">
+  <p>Il repository contiene il file finito, <code>powerbi/Analisi_KPI_Abbigliamento.pbix</code>, e i sorgenti per rifarlo: <code>powerbi/query.m</code> (Power Query), <code>powerbi/misure.dax</code> (misure) e <code>powerbi/tema.json</code> (colori). Per ricostruirlo da zero:</p>
   <div class="step">
     <div class="step-num">1</div>
     <div class="step-body">
-      <h4>Apri Power BI Desktop → Recupera dati → Excel</h4>
-      <p>Seleziona <code>Negozio_A_Centro.xlsx</code>. Nel Navigator, seleziona il foglio <code>KPI_Mensili</code> → Trasforma dati (apre Power Query integrato).</p>
+      <h4>Crea il parametro <code>pCartella</code></h4>
+      <p>Trasforma dati → Gestisci parametri → Nuovo parametro, tipo Testo, valore = percorso della cartella <code>dati/</code> del repository sul tuo computer. Per aprire il file su un altro computer basta cambiare questo valore.</p>
     </div>
   </div>
   <div class="step">
     <div class="step-num">2</div>
     <div class="step-body">
-      <h4>Importa anche i file B e C</h4>
-      <p>Home → Nuova origine → Excel. Importa i restanti due file. Rinomina le query: <code>Raw_Negozio_A</code>, <code>Raw_Negozio_B</code>, <code>Raw_Negozio_C</code>.</p>
+      <h4>Crea le tre query da <code>query.m</code></h4>
+      <p>Nuova origine → Query vuota → Editor avanzato, poi incolla il codice. La prima query è una funzione: rinominala <code>fnCaricaNegozio</code>. La seconda, <code>KPI_Tutti</code>, legge la cartella con <code>Folder.Files(pCartella)</code>. La terza, <code>Dim_Negozio</code>, si ricava da <code>KPI_Tutti</code>. Carica nel modello solo <code>KPI_Tutti</code> e <code>Dim_Negozio</code>.</p>
     </div>
   </div>
-  <div class="ok-box">Alternativa scalabile: importa dalla cartella (Recupera dati → Altro → Cartella). Power BI trova tutti i file xlsx nella directory e li carica in automatico. Aggiungi un nuovo negozio nella cartella: il prossimo refresh lo includerà senza modificare il modello.</div>
+  <div class="warn-box">La cartella <code>dati/</code> contiene anche i file <code>analisi_consolidata*.xlsx</code> generati dallo script Python. La query tiene solo i file il cui nome inizia per <code>Negozio_</code> e finisce per <code>.xlsx</code>; senza questo filtro i consolidati verrebbero conteggiati.</div>
+  <div class="ok-box">Aggiungere un negozio significa copiare nella cartella un nuovo file <code>Negozio_*.xlsx</code> con la stessa struttura: al refresh successivo entra nel modello senza modificare le query.</div>
 </div>
 
 <h2 class="section" id="trasformazione">2. Trasformazione in Power Query</h2>
 <div class="card">
-  <p>Per ciascuna query Raw applicare in sequenza:</p>
+  <p>La funzione <code>fnCaricaNegozio</code> si applica a ogni file. Nei file dei negozi il foglio dati si chiama, ad esempio, «NEGOZIO A - Centro Milano»: la riga 1 è un titolo unito, le intestazioni sono in riga 2, i 12 mesi nelle righe 3–14, «TOTALE / MEDIA» in riga 15 e la legenda nelle righe 17–20.</p>
   <div class="col2">
     <div>
-      <strong>Pulizia obbligatoria</strong>
+      <strong>Pulizia</strong>
       <ul style="margin-top:6px;font-size:13px;padding-left:16px">
-        <li>Promuovi prima riga come intestazione</li>
-        <li>Rimuovi righe con Mese = null o "TOTALE"</li>
-        <li>Verifica tipi: numeri come Decimal, Mese come Text</li>
-        <li>Aggiungi colonna <strong>Negozio</strong> (custom column con il nome negozio)</li>
-        <li>Aggiungi colonna <strong>Mese_num</strong> (per ordinamento)</li>
+        <li>Prendi il primo foglio diverso da <code>INFO</code></li>
+        <li>Salta la prima riga (il titolo) e promuovi le intestazioni</li>
+        <li>Tieni solo le righe in cui <code>Mese</code> è uno dei 12 nomi dei mesi. Non basta togliere «TOTALE»: la legenda ha testi nella stessa colonna</li>
+        <li>Imposta i tipi: numeri come Decimale o Intero, <code>Mese</code> come Testo</li>
       </ul>
     </div>
     <div>
-      <strong>Normalizzazione nomi colonne</strong>
+      <strong>Nomi e colonne aggiunte</strong>
       <ul style="margin-top:6px;font-size:13px;padding-left:16px">
-        <li>Rinomina le colonne con nomi coerenti tra i 3 file: <code>Fatturato</code>, <code>Fatturato_PY</code>, <code>Scontrini</code>, <code>Ingressi</code>, <code>UPT</code>, <code>Sconto_pct</code>, <code>Margine_pct</code>, <code>Stock</code>, <code>Ore</code>, <code>Resi_pct</code></li>
-        <li>Mantieni solo le colonne necessarie, elimina "Note Anomalie"</li>
+        <li>Rinomina: <code>Fatturato</code>, <code>Fatturato_PY</code>, <code>Scontrini</code>, <code>Ingressi</code>, <code>UPT</code>, <code>Sconto_pct</code>, <code>Margine_pct</code>, <code>Stock</code>, <code>Ore</code>, <code>Resi_pct</code>, <code>Note</code></li>
+        <li><code>Negozio</code>: la lettera A, B o C, ricavata dal nome del foglio</li>
+        <li><code>Nome_negozio</code>: il testo dopo « - » nel nome del foglio</li>
+        <li><code>Mese_num</code>: posizione del mese (1–12), per l'ordinamento</li>
       </ul>
     </div>
   </div>
   <div class="step" style="margin-top:16px">
     <div class="step-num">→</div>
     <div class="step-body">
-      <h4>Crea query Accodata: "KPI_Tutti"</h4>
-      <p>Home → Accodamento query come nuovo oggetto → seleziona Raw_A, Raw_B, Raw_C. Rinomina "KPI_Tutti". Marca le altre 3 come "Solo connessione". Carica solo <code>KPI_Tutti</code> nel modello.</p>
+      <h4>Query «KPI_Tutti»</h4>
+      <p>Applica la funzione a ogni file della cartella, unisce le tabelle con <code>Table.Combine</code> e ordina per <code>Negozio</code> e <code>Mese_num</code>. Risultato: 36 righe (3 negozi × 12 mesi).</p>
     </div>
   </div>
 </div>
 
 <h2 class="section" id="modello">3. Modello dati e relazioni</h2>
 <div class="card">
-  <p>Con un'unica tabella dati (<code>KPI_Tutti</code>), la struttura è semplice. Aggiungi due tabelle di supporto:</p>
   <table>
     <tr><th>Tabella</th><th>Colonne</th><th>Scopo</th></tr>
+    <tr><td><code>KPI_Tutti</code></td><td>Mese, Fatturato, Fatturato_PY, Scontrini, Ingressi, UPT, Sconto_pct, Margine_pct, Stock, Ore, Resi_pct, Note, Negozio, Nome_negozio, Mese_num</td><td>Fatti: una riga per negozio e mese</td></tr>
+    <tr><td><code>Dim_Negozio</code></td><td>Negozio, Nome_negozio, Colore</td><td>Filtri e colore del negozio (A = <code>#257DE0</code>, B = <code>#F47230</code>, C = <code>#00B894</code>)</td></tr>
     <tr><td><code>Dim_Mese</code></td><td>Mese_num, Mese_nome, Trimestre, Semestre</td><td>Ordinamento e aggregazioni temporali</td></tr>
-    <tr><td><code>Dim_Negozio</code></td><td>Negozio, Tipo, Citta, Area_mq</td><td>Filtri e attributi negozio</td></tr>
-    <tr><td><code>KPI_Tutti</code></td><td>Tutti i dati grezzi + Negozio + Mese_num</td><td>Fatto principale</td></tr>
+    <tr><td><code>_Misure</code></td><td>nessuna colonna utile</td><td>Contiene solo le misure DAX</td></tr>
   </table>
-  <p style="font-size:13px;margin-top:10px">Relazioni da creare in Vista Modello:</p>
+  <p style="font-size:13px;margin-top:10px">I file dei negozi non contengono attributi come tipo, città o metratura, per questo <code>Dim_Negozio</code> ha solo tre colonne. Relazioni da creare in Vista modello (molti a uno):</p>
   <ul style="font-size:13px;padding-left:18px;margin-top:6px">
-    <li><code>KPI_Tutti[Mese_num]</code> → <code>Dim_Mese[Mese_num]</code> (Many-to-one)</li>
-    <li><code>KPI_Tutti[Negozio]</code> → <code>Dim_Negozio[Negozio]</code> (Many-to-one)</li>
+    <li><code>KPI_Tutti[Mese_num]</code> → <code>Dim_Mese[Mese_num]</code></li>
+    <li><code>KPI_Tutti[Negozio]</code> → <code>Dim_Negozio[Negozio]</code></li>
   </ul>
-  <div class="warn-box">Crea <code>Dim_Mese</code> come query Power Query con una lista 1–12 e le colonne di testo, oppure generala con DAX: <code>Dim_Mese = GENERATESERIES(1,12,1)</code> + colonne calcolate.</div>
+  <p style="font-size:13px;margin-top:10px"><code>Dim_Mese</code> è una tabella calcolata (Nuova tabella). Imposta poi <code>Mese_nome</code> con ordinamento per <code>Mese_num</code>:</p>
+<pre>Dim_Mese =
+DATATABLE (
+    "Mese_num", INTEGER, "Mese_nome", STRING, "Trimestre", STRING, "Semestre", STRING,
+    {
+        { 1, "Gennaio", "T1", "S1" }, { 2, "Febbraio", "T1", "S1" }, { 3, "Marzo", "T1", "S1" },
+        { 4, "Aprile", "T2", "S1" }, { 5, "Maggio", "T2", "S1" }, { 6, "Giugno", "T2", "S1" },
+        { 7, "Luglio", "T3", "S2" }, { 8, "Agosto", "T3", "S2" }, { 9, "Settembre", "T3", "S2" },
+        { 10, "Ottobre", "T4", "S2" }, { 11, "Novembre", "T4", "S2" }, { 12, "Dicembre", "T4", "S2" }
+    }
+)</pre>
 </div>
 
 <h2 class="section" id="dax">4. Misure DAX principali</h2>
 <div class="card">
-  <p>Queste misure DAX sono la base del modello. Creale nel gruppo "Misure KPI" per tenere ordine.</p>
+  <p>Le 17 misure sono nel file <code>powerbi/misure.dax</code> e vivono nella tabella <code>_Misure</code>. Si caricano con la vista query DAX di Power BI Desktop: incolla il file, eseguilo, confronta i risultati con la tabella qui sotto e usa «Update model with changes» (nelle versioni in italiano il testo può variare) per aggiungere le misure al modello.</p>
   <table>
     <tr><th>Misura</th><th>Formula DAX</th></tr>
-    <tr><td>Fatturato Totale</td><td><code>SUM(KPI_Tutti[Fatturato])</code></td></tr>
-    <tr><td>Fatturato PY Totale</td><td><code>SUM(KPI_Tutti[Fatturato_PY])</code></td></tr>
-    <tr><td>LFL %</td><td><code>DIVIDE([Fatturato Totale] - [Fatturato PY Totale], [Fatturato PY Totale])</code></td></tr>
-    <tr><td>Scontrini Totali</td><td><code>SUM(KPI_Tutti[Scontrini])</code></td></tr>
-    <tr><td>Ingressi Totali</td><td><code>SUM(KPI_Tutti[Ingressi])</code></td></tr>
-    <tr><td>Tasso Conversione</td><td><code>DIVIDE([Scontrini Totali], [Ingressi Totali])</code></td></tr>
-    <tr><td>Scontrino Medio</td><td><code>DIVIDE([Fatturato Totale], [Scontrini Totali])</code></td></tr>
-    <tr><td>Margine Medio %</td><td><code>AVERAGE(KPI_Tutti[Margine_pct])</code></td></tr>
-    <tr><td>Sconto Medio %</td><td><code>AVERAGE(KPI_Tutti[Sconto_pct])</code></td></tr>
-    <tr><td>Ore Totali</td><td><code>SUM(KPI_Tutti[Ore])</code></td></tr>
-    <tr><td>Fatt/Ora</td><td><code>DIVIDE([Fatturato Totale], [Ore Totali])</code></td></tr>
+    <tr><td>Fatturato</td><td><code>SUM(KPI_Tutti[Fatturato])</code></td></tr>
+    <tr><td>Fatturato PY</td><td><code>SUM(KPI_Tutti[Fatturato_PY])</code></td></tr>
+    <tr><td>LFL %</td><td><code>DIVIDE([Fatturato] - [Fatturato PY], [Fatturato PY])</code></td></tr>
+    <tr><td>Scontrini · Ingressi</td><td><code>SUM(KPI_Tutti[Scontrini])</code> · <code>SUM(KPI_Tutti[Ingressi])</code></td></tr>
+    <tr><td>Tasso Conversione</td><td><code>DIVIDE([Scontrini], [Ingressi])</code></td></tr>
+    <tr><td>Scontrino Medio</td><td><code>DIVIDE([Fatturato], [Scontrini])</code></td></tr>
+    <tr><td>Margine Medio % · Sconto Medio %</td><td><code>AVERAGE(KPI_Tutti[Margine_pct])</code> · <code>AVERAGE(KPI_Tutti[Sconto_pct])</code></td></tr>
+    <tr><td>Ore · Fatturato per Ora</td><td><code>SUM(KPI_Tutti[Ore])</code> · <code>DIVIDE([Fatturato], [Ore])</code></td></tr>
     <tr><td>Stock Medio</td><td><code>AVERAGE(KPI_Tutti[Stock])</code></td></tr>
-    <tr><td>Rotazione Stock</td><td><code>DIVIDE([Fatturato Totale] * 12, [Stock Medio])</code></td></tr>
-    <tr><td>Semaforo LFL</td><td><code>IF([LFL %] >= 0, "OK", IF([LFL %] >= -0.05, "ATTENZIONE", "CRITICO"))</code></td></tr>
-    <tr><td>Semaforo Margine</td><td><code>IF([Margine Medio %] >= 0.25, "OK", IF([Margine Medio %] >= 0.15, "ATTENZIONE", "CRITICO"))</code></td></tr>
+    <tr><td>Rotazione Stock</td><td><code>AVERAGEX(KPI_Tutti, DIVIDE(KPI_Tutti[Fatturato] * 12, KPI_Tutti[Stock]))</code></td></tr>
+    <tr><td>Soglia Rotazione · Soglia Fatturato per Ora</td><td><code>6</code> · <code>100</code> (riferimenti illustrativi, non ricavati dai dati)</td></tr>
+    <tr><td>Stato LFL</td><td>OK da 0 in su, ATTENZIONE fino a −5%, CRITICO sotto −5%</td></tr>
+    <tr><td>Stato Margine</td><td>OK da 25%, ATTENZIONE da 15%, CRITICO sotto 15%</td></tr>
   </table>
-  <div class="ok-box">Le misure DAX sono sensibili al contesto di filtro: aggiungendo uno slicer Negozio o Mese, tutte le misure si ricalcolano in automatico per il subset selezionato — senza riscrivere nulla.</div>
+  <div class="warn-box"><strong>Rotazione.</strong> La rotazione è la media delle rotazioni mensili (fatturato del mese × 12 / stock di fine mese), come nella riga «TOTALE / MEDIA» dei file Excel. Moltiplicare per 12 il fatturato annuo e dividere per lo stock medio darebbe 100,65 per il negozio A invece di 8,88.</div>
+  <p style="font-size:13px;margin-top:10px"><strong>Valori di controllo</strong> (anno intero, tutti i negozi): Fatturato 2.880.000 · Fatturato PY 3.004.000 · LFL −4,13% · Scontrino medio 68 · Tasso di conversione 25,85% · Ingressi 164K · Margine medio 35,36% · Sconto medio 26,03% · Ore 22,63K · Fatturato per ora 127 · Rotazione 9,80. Per negozio, il fatturato è 1.082.000 (A), 812.000 (B) e 986.000 (C).</p>
+  <div class="ok-box">Le misure sono sensibili al contesto di filtro: con uno slicer su Negozio o Trimestre si ricalcolano per il sottoinsieme scelto.</div>
 </div>
 
-<h2 class="section" id="report">5. I 4 report più efficienti</h2>
+<h2 class="section" id="report">5. Le 4 pagine del report</h2>
 <div class="card">
-  <p>Questi 4 report coprono l'analisi completa di tutti e 3 i scenari di crisi identificati. Ogni report è una pagina del file .pbix.</p>
+  <p>Il file ha 4 pagine di dimensione personalizzata 1280 × 720, con titolo a forma di domanda. Il tema <code>powerbi/tema.json</code> assegna i colori in ordine alfabetico dei negozi (Centro Milano, Outlet, Periferia CC). Le schermate sono del file incluso; i dati sono sintetici.</p>
 </div>
-
 <div class="report-card">
-  <h4><span class="report-num">1</span> Sales Overview — Performance Commerciale</h4>
-  <p style="font-size:13px;color:#555;margin-bottom:12px">Risponde alla domanda: <em>Come stiamo andando vs anno scorso e tra negozi?</em></p>
+  <h4><span class="report-num">1</span> Sales Overview — Performance commerciale</h4>
+  <p style="font-size:13px;color:#555;margin-bottom:12px">Risponde a: <em>Come stiamo andando rispetto all'anno scorso e tra negozi?</em></p>
+  <img src="../docs/img/pbi-01-sales-overview.png" alt="Pagina Sales Overview del report Power BI" style="max-width:100%;border:1px solid #D7BDE2;border-radius:6px;margin:12px 0">
   <div class="col2">
     <div>
       <strong style="font-size:13px">Elementi del report</strong>
-      <ul style="margin-top:6px;font-size:13px;padding-left:16px">
-        <li><strong>KPI Card:</strong> Fatturato YTD, LFL%, Scontrino Medio</li>
-        <li><strong>Grafico linee:</strong> Fatturato mensile per negozio (3 serie)</li>
-        <li><strong>Grafico colonne cluster:</strong> Fatturato vs PY per negozio</li>
-        <li><strong>Matrice:</strong> Mese × Negozio con LFL% e formattazione condizionale</li>
-        <li><strong>Slicer:</strong> Negozio, Trimestre</li>
-      </ul>
+      <ul style="margin-top:6px;font-size:13px;padding-left:16px"><li><strong>Slicer:</strong> Negozio e Trimestre</li><li><strong>Schede:</strong> Fatturato, LFL %, Scontrino Medio</li><li><strong>Linee:</strong> fatturato mensile per negozio</li><li><strong>Colonne:</strong> Fatturato e Fatturato PY per negozio</li><li><strong>Matrice:</strong> LFL % per negozio e mese, verde da 0 in su, giallo fino a −5%, rosso sotto −5%</li></ul>
     </div>
     <div>
-      <strong style="font-size:13px">Cosa rivela</strong>
-      <ul style="margin-top:6px;font-size:13px;padding-left:16px">
-        <li>LFL negativo da luglio su tutti e 3 i negozi</li>
-        <li>Negozio C: fatturato alto ma instabile vs PY da luglio</li>
-        <li>Negozio B: calo da giugno — anticipa la crisi personale</li>
-        <li>Stagionalità: picchi Marzo, Novembre, Dicembre</li>
-      </ul>
+      <strong style="font-size:13px">Cosa emerge dai dati</strong>
+      <ul style="margin-top:6px;font-size:13px;padding-left:16px"><li>LFL dell'anno −4,13%: Centro Milano −5,50%, Periferia CC −5,03%, Outlet −1,79%</li><li>Da gennaio a maggio tutti e tre i negozi sono in positivo</li><li>Centro Milano e Periferia CC diventano negativi da giugno (−4,88% e −4,62%), Outlet da luglio (giugno 0,00%)</li><li>Fatturato dei tre negozi insieme: dicembre 306.000, aprile 275.000, novembre 270.000, marzo 255.000</li></ul>
     </div>
   </div>
+  
   <div class="proc-step" style="margin-top:12px">
     <div class="num">→</div>
-    <div class="body"><strong>Processo di realizzazione (30 min)</strong>
-      <p>Inserisci 3 card KPI con le misure DAX → Aggiungi grafico a linee (asse X: Dim_Mese[Mese_nome], Y: [Fatturato Totale], legenda: KPI_Tutti[Negozio]) → Aggiungi matrice con formato condizionale su [LFL %] → Inserisci slicer su Negozio e Trimestre → Allinea e formatta.</p>
+    <div class="body"><strong>Realizzazione</strong>
+      <p>Imposta la pagina a 1280 × 720. Linee: asse X <code>Dim_Mese[Mese_nome]</code>, asse Y <code>[Fatturato]</code>, legenda <code>Dim_Negozio[Nome_negozio]</code>. Matrice: righe <code>Nome_negozio</code>, colonne <code>Mese_nome</code>, valori <code>[LFL %]</code>, con formattazione condizionale per regole. Disattiva le linee smussate.</p>
     </div>
   </div>
 </div>
-
 <div class="report-card">
-  <h4><span class="report-num">2</span> Stock &amp; Margine — Analisi Economicità (Negozio A e C)</h4>
-  <p style="font-size:13px;color:#555;margin-bottom:12px">Risponde a: <em>Abbiamo stock in eccesso? Stiamo guadagnando abbastanza per ogni EUR di fatturato?</em></p>
+  <h4><span class="report-num">2</span> Stock &amp; Margine — Economicità</h4>
+  <p style="font-size:13px;color:#555;margin-bottom:12px">Risponde a: <em>Abbiamo troppo stock? Quanto margine lasciamo per ogni euro venduto?</em></p>
+  <img src="../docs/img/pbi-02-stock-margine.png" alt="Pagina Stock e Margine del report Power BI" style="max-width:100%;border:1px solid #D7BDE2;border-radius:6px;margin:12px 0">
   <div class="col2">
     <div>
       <strong style="font-size:13px">Elementi del report</strong>
-      <ul style="margin-top:6px;font-size:13px;padding-left:16px">
-        <li><strong>KPI Card:</strong> Margine Medio %, Sconto Medio %, Rotazione Stock</li>
-        <li><strong>Grafico a colonne 100%:</strong> Margine vs Sconto per negozio × mese</li>
-        <li><strong>Grafico linee:</strong> Trend rotazione stock mensile per negozio</li>
-        <li><strong>Gauge:</strong> Rotazione Stock vs target 6x/anno</li>
-        <li><strong>Scatter:</strong> Sconto % vs Margine % (ogni punto = negozio × mese)</li>
-      </ul>
+      <ul style="margin-top:6px;font-size:13px;padding-left:16px"><li><strong>Schede:</strong> Margine Medio %, Sconto Medio %, Rotazione Stock</li><li><strong>Linee:</strong> rotazione stock mensile per negozio, con linea costante a 6 (soglia illustrativa)</li><li><strong>Colonne affiancate:</strong> Margine e Sconto per negozio</li><li><strong>Dispersione:</strong> sconto (X) e margine (Y), un punto per negozio e mese, 36 punti</li></ul>
     </div>
     <div>
-      <strong style="font-size:13px">Cosa rivela</strong>
-      <ul style="margin-top:6px;font-size:13px;padding-left:16px">
-        <li>Negozio A: rotazione crolla da 6x a 2.5x tra aprile e agosto</li>
-        <li>Negozio C: correlazione inversa sconto–margine tutto l'anno</li>
-        <li>Il gauge mostra subito i negozi sotto target</li>
-        <li>Lo scatter evidenzia che aumentare sconto non porta proporzionalmente più volumi</li>
-      </ul>
+      <strong style="font-size:13px">Cosa emerge dai dati</strong>
+      <ul style="margin-top:6px;font-size:13px;padding-left:16px"><li>Margine medio 35,36%: Centro Milano e Periferia CC 44,75%, Outlet 16,58%</li><li>Centro Milano: rotazione da 10,96 in aprile a 4,05 in agosto; è sotto la soglia 6 in luglio (4,51) e agosto</li><li>Outlet: sconto 36–48% e margine 12–19%; nella dispersione sta in basso a destra, a ogni sconto più alto corrisponde un margine più basso</li><li>Margine e sconto non sono parti di un tutto: per questo sono colonne affiancate e non al 100%</li></ul>
     </div>
   </div>
+  <div class="warn-box">La soglia 6 è un riferimento illustrativo, non dedotto dai dati.</div>
   <div class="proc-step" style="margin-top:12px">
     <div class="num">→</div>
-    <div class="body"><strong>Processo di realizzazione (45 min)</strong>
-      <p>Il gauge richiede: misura target (valore fisso 6) + misura attuale [Rotazione Stock]. Scatter: X = [Sconto Medio %], Y = [Margine Medio %], dimensione bolle = [Fatturato Totale]. Colonne 100%: calcola misura "Quota Margine" = [Margine Medio %] e "Quota Sconto" = [Sconto Medio %] per le due serie.</p>
+    <div class="body"><strong>Realizzazione</strong>
+      <p>Per la dispersione: X <code>[Sconto Medio %]</code>, Y <code>[Margine Medio %]</code>, categoria <code>Dim_Mese[Mese_nome]</code> (senza questo campo il grafico mostra solo 3 punti), legenda <code>Nome_negozio</code>. La linea costante si aggiunge dal pannello Analisi del grafico a linee (Linea costante asse Y).</p>
     </div>
   </div>
 </div>
-
 <div class="report-card">
-  <h4><span class="report-num">3</span> Efficienza Personale — Produttività Staff (Negozio B)</h4>
-  <p style="font-size:13px;color:#555;margin-bottom:12px">Risponde a: <em>Il personale lavora le ore giuste? Ogni ora lavorata produce abbastanza fatturato?</em></p>
+  <h4><span class="report-num">3</span> Efficienza Personale — Produttività dello staff</h4>
+  <p style="font-size:13px;color:#555;margin-bottom:12px">Risponde a: <em>Le ore lavorate producono abbastanza fatturato?</em></p>
+  <img src="../docs/img/pbi-03-efficienza-personale.png" alt="Pagina Efficienza Personale del report Power BI" style="max-width:100%;border:1px solid #D7BDE2;border-radius:6px;margin:12px 0">
   <div class="col2">
     <div>
       <strong style="font-size:13px">Elementi del report</strong>
-      <ul style="margin-top:6px;font-size:13px;padding-left:16px">
-        <li><strong>KPI Card:</strong> Fatt/Ora, Ore Totali, Scontrino Medio</li>
-        <li><strong>Grafico linee doppio asse:</strong> Fatturato (asse sx) + Ore Lavorate (asse dx) per mese</li>
-        <li><strong>Grafico barre:</strong> Fatt/Ora per negozio × mese (con linea soglia 100 EUR)</li>
-        <li><strong>Heatmap (matrice):</strong> Negozio × Mese con Fatt/Ora e colore condizionale</li>
-        <li><strong>Card:</strong> Mese con Fatt/Ora minimo (evidenzia luglio–agosto Neg. B)</li>
-      </ul>
+      <ul style="margin-top:6px;font-size:13px;padding-left:16px"><li><strong>Schede:</strong> Fatturato per Ora, Ore, Scontrino Medio</li><li><strong>Linee:</strong> ore lavorate e fatturato per mese, per negozio</li><li><strong>Linee:</strong> fatturato per ora per mese, con linea costante a 100 (soglia illustrativa)</li><li><strong>Matrice:</strong> fatturato per ora per negozio e mese, con scala di colore</li></ul>
     </div>
     <div>
-      <strong style="font-size:13px">Cosa rivela</strong>
-      <ul style="margin-top:6px;font-size:13px;padding-left:16px">
-        <li>Negozio B: ore crollano a giugno mentre il fatturato resta costante → Fatt/ora apparentemente OK, ma il volume non regge con pochi staff</li>
-        <li>Da luglio: sia ore che fatturato calano — doppia pressione</li>
-        <li>Il confronto tra negozi mostra che A e C mantengono un Fatt/Ora più stabile</li>
-      </ul>
+      <strong style="font-size:13px">Cosa emerge dai dati</strong>
+      <ul style="margin-top:6px;font-size:13px;padding-left:16px"><li>Fatturato per ora dell'anno: Centro Milano 216, Periferia CC 110, Outlet 96 (totale 127)</li><li>Outlet sta sotto 100 in 8 mesi su 12</li><li>Periferia CC: le ore passano da 700 in maggio a 520 in giugno (−26%), il fatturato da 70.000 a 62.000 (−11%): le ore calano più del fatturato e il fatturato per ora sale da 100 a 119</li><li>Ore di Periferia CC: media 678 in gennaio–maggio, 450 in agosto (−34%)</li></ul>
     </div>
   </div>
+  <div class="warn-box">La soglia 100 € è un riferimento illustrativo, non dedotto dai dati.</div>
   <div class="proc-step" style="margin-top:12px">
     <div class="num">→</div>
-    <div class="body"><strong>Processo di realizzazione (40 min)</strong>
-      <p>Il grafico doppio asse in Power BI: inserisci grafico a linee → aggiungi [Ore Totali] come seconda misura → trascina nel campo "Asse Y secondario". Per la linea soglia nel bar chart: crea misura <code>Target_Fatt_Ora = 100</code> e aggiungila come linea costante usando "Aggiunge ulteriore asse Y" o tramite un grafico a linee sovrapposto.</p>
+    <div class="body"><strong>Realizzazione</strong>
+      <p>Tre grafici a linee separati (ore, fatturato, fatturato per ora) al posto di un doppio asse: un secondo asse rende arbitraria la pendenza relativa delle due serie. Nel grafico del fatturato per ora aggiungi la linea costante dal pannello Analisi.</p>
     </div>
   </div>
 </div>
-
 <div class="report-card">
-  <h4><span class="report-num">4</span> Conversion Rate &amp; Traffico — Crisi Comune</h4>
-  <p style="font-size:13px;color:#555;margin-bottom:12px">Risponde a: <em>Il calo da luglio è un problema di traffico, di conversione, o entrambi?</em></p>
+  <h4><span class="report-num">4</span> Conversione &amp; Traffico — Che cosa spiega il calo</h4>
+  <p style="font-size:13px;color:#555;margin-bottom:12px">Risponde a: <em>Il calo è questione di traffico o di conversione?</em></p>
+  <img src="../docs/img/pbi-04-conversione-traffico.png" alt="Pagina Conversione e Traffico del report Power BI" style="max-width:100%;border:1px solid #D7BDE2;border-radius:6px;margin:12px 0">
   <div class="col2">
     <div>
       <strong style="font-size:13px">Elementi del report</strong>
-      <ul style="margin-top:6px;font-size:13px;padding-left:16px">
-        <li><strong>KPI Card:</strong> Tasso Conversione, Ingressi Totali, Scontrini Totali</li>
-        <li><strong>Grafico linee:</strong> Conversion Rate mensile per negozio</li>
-        <li><strong>Grafico barre impilate:</strong> Ingressi per negozio × mese (trend traffico)</li>
-        <li><strong>Scatter per mese:</strong> Ingressi (X) vs Scontrini (Y) — pendenza = conv. rate</li>
-        <li><strong>Semaforo:</strong> Tabella negozi con colore stato (OK/ATTENZIONE/CRITICO)</li>
-      </ul>
+      <ul style="margin-top:6px;font-size:13px;padding-left:16px"><li><strong>Schede:</strong> Tasso Conversione, Ingressi, Scontrini</li><li><strong>Linee:</strong> tasso di conversione mensile per negozio</li><li><strong>Colonne a piccoli multipli:</strong> ingressi mensili, un riquadro per negozio</li><li><strong>Matrice:</strong> LFL %, Stato LFL, Margine Medio % e Stato Margine per negozio</li><li><strong>Nota:</strong> casella di testo che dichiara il limite dei dati</li></ul>
     </div>
     <div>
-      <strong style="font-size:13px">Cosa rivela</strong>
-      <ul style="margin-top:6px;font-size:13px;padding-left:16px">
-        <li>La crisi comune è un problema di traffico (ingressi calano), non solo di conversione</li>
-        <li>Il conversion rate rimane relativamente stabile: chi entra compra — ma entrano in meno</li>
-        <li>Consente di distinguere il problema di traffico (azione marketing) dal problema di conversione (azione store)</li>
-      </ul>
+      <strong style="font-size:13px">Cosa emerge dai dati</strong>
+      <ul style="margin-top:6px;font-size:13px;padding-left:16px"><li>La conversione è praticamente invariata tra primo e secondo semestre: Centro Milano 18,5% e 18,4%, Periferia CC 26,0% e 26,0%, Outlet 30,6% e 30,2%</li><li>Nell'Outlet gli ingressi salgono in luglio e agosto (6.500 e 7.000)</li><li>Stato: Centro Milano e Periferia CC CRITICO sul LFL, margine OK; Outlet ATTENZIONE su entrambi; totale ATTENZIONE sul LFL e OK sul margine</li></ul>
     </div>
   </div>
+  <div class="warn-box"><strong>Limite dei dati.</strong> Il file non contiene gli ingressi dell'anno precedente: non si può dire che il calo del fatturato dipenda dal traffico o dalla conversione. Questa pagina mostra l'andamento dei due indicatori, non ne attribuisce la causa.</div>
   <div class="proc-step" style="margin-top:12px">
     <div class="num">→</div>
-    <div class="body"><strong>Processo di realizzazione (35 min)</strong>
-      <p>La semaforo table: usa la visualizzazione Matrice. Aggiungi colonne calcolate con le misure [Semaforo LFL] e [Semaforo Margine] → usa la formattazione condizionale per colorare le celle in base al testo (OK=verde, ATTENZIONE=giallo, CRITICO=rosso). Il tooltip personalizzato: crea una pagina tooltip dedicata e collegala al grafico scatter.</p>
+    <div class="body"><strong>Realizzazione</strong>
+      <p>Stati: aggiungi le misure <code>[Stato LFL]</code> e <code>[Stato Margine]</code> alla matrice e colora le celle con la formattazione condizionale per regole sul testo (OK verde, ATTENZIONE giallo, CRITICO rosso). I piccoli multipli richiedono un riquadro abbastanza grande per mostrare i titoli: se la finestra è piccola i titoli dei riquadri non compaiono.</p>
     </div>
   </div>
 </div>
-
 <h2 class="section" id="processo">6. Processo di realizzazione completo</h2>
 <div class="card">
   <div class="col2">
     <div>
       <strong>Giorno 1 — Setup (2–3 ore)</strong>
       <ol style="margin-top:8px;font-size:13px;padding-left:16px">
-        <li>Importa i 3 file xlsx in Power Query</li>
-        <li>Applica la trasformazione e crea la query unificata</li>
-        <li>Crea le tabelle dimensione Dim_Mese e Dim_Negozio</li>
+        <li>Crea il parametro <code>pCartella</code> e le tre query (funzione, <code>KPI_Tutti</code>, <code>Dim_Negozio</code>)</li>
+        <li>Verifica che <code>KPI_Tutti</code> abbia 36 righe (3 negozi × 12 mesi)</li>
+        <li>Crea <code>Dim_Mese</code> e la tabella <code>_Misure</code></li>
         <li>Definisci le relazioni nel modello dati</li>
-        <li>Crea le misure DAX principali e verifica i totali</li>
+        <li>Esegui <code>misure.dax</code>, confronta i valori di controllo e aggiungi le misure al modello</li>
       </ol>
     </div>
     <div>
@@ -330,7 +304,7 @@
         <li>Costruisci il Report 2 (Stock e Margine)</li>
         <li>Costruisci il Report 3 (Efficienza Personale)</li>
         <li>Costruisci il Report 4 (Conversione)</li>
-        <li>Aggiunge tema colori coerente e testi esplicativi</li>
+        <li>Importa il tema <code>tema.json</code>, controlla i colori dei negozi e aggiungi il testo che dichiara i limiti dei dati</li>
       </ol>
     </div>
   </div>
@@ -400,7 +374,7 @@
 
 </main>
 <footer>
-  <p>Analisi KPI Abbigliamento · Scenario B — Power BI · 2025</p>
+  <p>Analisi KPI Abbigliamento · Scenario B — Power BI · 2026</p>
 </footer>
 </body>
 </html>

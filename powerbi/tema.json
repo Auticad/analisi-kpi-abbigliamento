@@ -1,0 +1,7 @@
+{
+  "name": "KPI Abbigliamento",
+  "dataColors": ["#257DE0",  "#00B894", "#F47230"],
+  "background": "#FFFFFF",
+  "foreground": "#191919",
+  "tableAccent": "#257DE0"
+}

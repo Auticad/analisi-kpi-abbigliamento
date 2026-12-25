@@ -1,0 +1,92 @@
+// powerbi/misure.dax · Scenario B · analisi-kpi-abbigliamento
+// Si usa nella vista query DAX di Power BI Desktop.
+// Prerequisiti: tabella _Misure, KPI_Tutti, Dim_Negozio e Dim_Mese con le relazioni descritte in guide/scenario_B_power_bi.html.
+// 1) Esegui la query (F5): le misure del blocco DEFINE valgono solo dentro la query.
+// 2) Confronta i due risultati con i valori di riferimento della guida (sezione 4).
+// 3) Se coincidono: pulsante «Update model with changes», che aggiunge le 17 misure al modello.
+
+DEFINE
+    /// Fatturato del mese, somma dei negozi nel filtro.
+    MEASURE '_Misure'[Fatturato] = SUM ( KPI_Tutti[Fatturato] )
+    /// Fatturato dello stesso mese dell'anno precedente.
+    MEASURE '_Misure'[Fatturato PY] = SUM ( KPI_Tutti[Fatturato_PY] )
+    /// Like for like: variazione del fatturato sull'anno precedente, calcolata sui totali.
+    MEASURE '_Misure'[LFL %] = DIVIDE ( [Fatturato] - [Fatturato PY], [Fatturato PY] )
+    /// Numero di scontrini emessi.
+    MEASURE '_Misure'[Scontrini] = SUM ( KPI_Tutti[Scontrini] )
+    /// Numero di ingressi in negozio.
+    MEASURE '_Misure'[Ingressi] = SUM ( KPI_Tutti[Ingressi] )
+    /// Scontrini divisi per ingressi.
+    MEASURE '_Misure'[Tasso Conversione] = DIVIDE ( [Scontrini], [Ingressi] )
+    /// Fatturato diviso per scontrini.
+    MEASURE '_Misure'[Scontrino Medio] = DIVIDE ( [Fatturato], [Scontrini] )
+    /// Media dei margini lordi mensili.
+    MEASURE '_Misure'[Margine Medio %] = AVERAGE ( KPI_Tutti[Margine_pct] )
+    /// Media degli sconti mensili.
+    MEASURE '_Misure'[Sconto Medio %] = AVERAGE ( KPI_Tutti[Sconto_pct] )
+    /// Ore lavorate.
+    MEASURE '_Misure'[Ore] = SUM ( KPI_Tutti[Ore] )
+    /// Fatturato diviso per ore lavorate.
+    MEASURE '_Misure'[Fatturato per Ora] = DIVIDE ( [Fatturato], [Ore] )
+    /// Media dello stock di fine mese.
+    MEASURE '_Misure'[Stock Medio] = AVERAGE ( KPI_Tutti[Stock] )
+    /// Media delle rotazioni mensili (fatturato x 12 / stock). Coincide con la riga TOTALE / MEDIA dei file Excel.
+    MEASURE '_Misure'[Rotazione Stock] =
+        AVERAGEX ( KPI_Tutti, DIVIDE ( KPI_Tutti[Fatturato] * 12, KPI_Tutti[Stock] ) )
+    /// Soglia di riferimento illustrativa, non dedotta dai dati.
+    MEASURE '_Misure'[Soglia Rotazione] = 6
+    /// Soglia di riferimento illustrativa, non dedotta dai dati.
+    MEASURE '_Misure'[Soglia Fatturato per Ora] = 100
+    /// OK da 0 in su, ATTENZIONE fino a -5%, CRITICO sotto -5%.
+    MEASURE '_Misure'[Stato LFL] =
+        IF (
+            ISBLANK ( [LFL %] ), BLANK (),
+            IF ( [LFL %] >= 0, "OK", IF ( [LFL %] >= -0.05, "ATTENZIONE", "CRITICO" ) )
+        )
+    /// OK da 25% in su, ATTENZIONE da 15%, CRITICO sotto 15%.
+    MEASURE '_Misure'[Stato Margine] =
+        IF (
+            ISBLANK ( [Margine Medio %] ), BLANK (),
+            IF ( [Margine Medio %] >= 0.25, "OK", IF ( [Margine Medio %] >= 0.15, "ATTENZIONE", "CRITICO" ) )
+        )
+
+// Controllo 1: quadratura per negozio e totale (valori di riferimento nella guida). La riga con Totale = True è il totale.
+EVALUATE
+SUMMARIZECOLUMNS (
+    ROLLUPADDISSUBTOTAL ( Dim_Negozio[Negozio], "Totale" ),
+    "Fatturato", [Fatturato],
+    "Fatturato PY", [Fatturato PY],
+    "LFL %", [LFL %],
+    "Tasso Conversione", [Tasso Conversione],
+    "Scontrino Medio", [Scontrino Medio],
+    "Margine Medio %", [Margine Medio %],
+    "Sconto Medio %", [Sconto Medio %],
+    "Ore", [Ore],
+    "Fatturato per Ora", [Fatturato per Ora],
+    "Stock Medio", [Stock Medio],
+    "Rotazione Stock", [Rotazione Stock],
+    "Stato LFL", [Stato LFL],
+    "Stato Margine", [Stato Margine]
+)
+ORDER BY [Totale], Dim_Negozio[Negozio]
+
+// Controllo 2: fatturato dei tre negozi insieme, mese per mese.
+EVALUATE
+SUMMARIZECOLUMNS (
+    Dim_Mese[Mese_num],
+    Dim_Mese[Mese_nome],
+    "Fatturato", [Fatturato]
+)
+ORDER BY Dim_Mese[Mese_num]
+
+// Formula della tabella Dim_Mese, conservata qui per il repository.
+// Dim_Mese =
+// DATATABLE (
+//     "Mese_num", INTEGER, "Mese_nome", STRING, "Trimestre", STRING, "Semestre", STRING,
+//     {
+//         { 1, "Gennaio", "T1", "S1" }, { 2, "Febbraio", "T1", "S1" }, { 3, "Marzo", "T1", "S1" },
+//         { 4, "Aprile", "T2", "S1" }, { 5, "Maggio", "T2", "S1" }, { 6, "Giugno", "T2", "S1" },
+//         { 7, "Luglio", "T3", "S2" }, { 8, "Agosto", "T3", "S2" }, { 9, "Settembre", "T3", "S2" },
+//         { 10, "Ottobre", "T4", "S2" }, { 11, "Novembre", "T4", "S2" }, { 12, "Dicembre", "T4", "S2" }
+//     }
+// )

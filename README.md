@@ -13,7 +13,7 @@ Scenario A: Power Query + Excel · Scenario B: Power BI · Scenario C: Python + 
 
 > **Dati sintetici.** Tutti i dati sono simulati con l'aiuto di strumenti di intelligenza artificiale: nessun dato proviene da aziende reali e i nomi dei negozi sono inventati.
 
-> **Summary (EN).** Three ways to automate a weekly KPI review for a small apparel retail chain, using fully synthetic data: Excel with Power Query (guide), Power BI (guide) and Python with an n8n workflow (working code). The Python script reads three store workbooks, flags threshold breaches and writes a consolidated five-sheet Excel file; the n8n workflow runs it every Monday at 07:00 and emails the report. Documentation is in Italian.
+> **Summary (EN).** Three ways to automate a weekly KPI review for a small apparel retail chain, using fully synthetic data: Excel with Power Query (guide), Power BI (guide and .pbix file) and Python with an n8n workflow (working code). The Python script reads three store workbooks, flags threshold breaches and writes a consolidated five-sheet Excel file; the n8n workflow runs it every Monday at 07:00 and emails the report. Documentation is in Italian.
 
 ---
 
@@ -26,7 +26,7 @@ Che cosa c'è nel repository, scenario per scenario:
 | Scenario | Strumento | Contenuto |
 | -------- | --------- | --------- |
 | A | Power Query + Excel | Guida passo-passo (`guide/scenario_A_power_query.html`); i 3 file dei negozi contengono già le formule dei KPI |
-| B | Power BI | Guida con misure DAX e struttura dei report (`guide/scenario_B_power_bi.html`); il file `.pbix` non è incluso |
+| B | Power BI | Guida (`guide/scenario_B_power_bi.html`) e file `.pbix` con 4 pagine (`powerbi/Analisi_KPI_Abbigliamento.pbix`), misure DAX e query Power Query |
 | C | Python + n8n | Codice funzionante (`script/analisi_kpi.py`) e workflow n8n importabile |
 
 ---
@@ -51,6 +51,12 @@ analisi-kpi-abbigliamento/
 │   └── genera_dati.py              # Rigenera i tre xlsx dei negozi dalle tabelle in dati/parametri/
 │
 ├── tests/                          # Test pytest (analisi + riproducibilità dei dati)
+│
+├── powerbi/                        # Scenario B: file Power BI e sorgenti
+│   ├── Analisi_KPI_Abbigliamento.pbix
+│   ├── misure.dax                  # 17 misure DAX + query di controllo
+│   ├── query.m                     # Query Power Query
+│   └── tema.json                   # Colori dei negozi
 │
 ├── guide/                          # Guide HTML per ogni scenario
 │   ├── scenario_A_power_query.html
@@ -204,7 +210,26 @@ La guida spiega come far importare, pulire e consolidare a Power Query i dati de
 
 **Quando usarlo:** team di 3+ persone, 5+ negozi, management non tecnico che accede in autonomia.
 
-La guida descrive 4 report (Sales Overview, Stock & Margine, Efficienza Personale, Conversion Rate), le misure DAX, gli alert sui KPI critici e la condivisione via URL o Teams. Il file `.pbix` non è incluso nel repository.
+La guida descrive la costruzione del modello e dei 4 report (Sales Overview, Stock & Margine, Efficienza Personale, Conversione & Traffico), le misure DAX, gli alert sui KPI critici e la condivisione via URL o Teams. Il file `.pbix` realizzato seguendo la guida è nella cartella `powerbi/`.
+
+Per aprirlo: Power BI Desktop, poi *Trasforma dati → Gestisci parametri* e imposta `pCartella` sul percorso della cartella `dati/` del repository sul tuo computer. Il file contiene già i dati importati; per ricaricarli dai file xlsx usa *Aggiorna* dopo aver impostato il parametro.
+
+| File | Contenuto |
+| ---- | --------- |
+| `powerbi/Analisi_KPI_Abbigliamento.pbix` | Report a 4 pagine (1280×720) con modello, relazioni e misure |
+| `powerbi/misure.dax` | 17 misure DAX e due query di controllo, da eseguire nella vista query DAX |
+| `powerbi/query.m` | Le tre query Power Query (funzione di caricamento, `KPI_Tutti`, `Dim_Negozio`) |
+| `powerbi/tema.json` | Tema con i colori dei negozi: Centro Milano `#257DE0`, Periferia CC `#F47230`, Outlet `#00B894` |
+
+Le soglie 6 (rotazione stock) e 100 € (fatturato per ora) sono riferimenti illustrativi, non ricavati dai dati. Il file non contiene gli ingressi dell'anno precedente, quindi non permette di attribuire il calo del fatturato al traffico o alla conversione.
+
+![Sales Overview](docs/img/pbi-01-sales-overview.png)
+
+![Stock e Margine](docs/img/pbi-02-stock-margine.png)
+
+![Efficienza Personale](docs/img/pbi-03-efficienza-personale.png)
+
+![Conversione e Traffico](docs/img/pbi-04-conversione-traffico.png)
 
 → Guida completa: `guide/scenario_B_power_bi.html`
 
